@@ -120,6 +120,13 @@ tr.ev-row td{background:#FFF8EC}
 td.neg{color:var(--shu); font-weight:600}
 tr.zero td{background:var(--shu-l)}
 
+.kb-head{font-size:.9rem; margin:8px 0 6px}
+.kb-tbl td,.kb-tbl th{padding:5px 6px}
+.kb-tbl td:first-child,.kb-tbl th:first-child{text-align:left}
+.kb-tbl select{padding:4px 6px; font-size:.9rem; width:auto}
+.kb-tbl tr.off td{color:#AAA}
+.kb-sum{background:var(--ai-l); border-radius:10px; padding:8px 12px; margin:10px 0; font-size:.95rem}
+.kb-sum b{font-size:1.1rem; color:var(--ai)}
 .scen{display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed var(--line)}
 .scen .n{flex:1; font-size:.95rem}
 .note{font-size:.78rem; color:var(--sub); line-height:1.7}
@@ -228,6 +235,12 @@ footer a{color:var(--ai)}
       <label class="f">毎月の生活費<div class="row"><input type="number" inputmode="decimal" step="0.1" id="living"><span class="unit">万円/月</span></div></label>
       <label class="f">年に一度の支出（固定資産税・保険・帰省など）<div class="row"><input type="number" inputmode="decimal" step="1" id="yearly"><span class="unit">万円/年</span></div></label>
     </div>
+    <div class="sub noprint">
+      <button class="b" id="kbBtn">わが家の家計簿から取り込む</button>
+      <input type="file" id="kbFile" accept=".json,application/json" hidden>
+      <p class="hint">家計簿の「設定 › 支出レポートの書き出し」で保存したファイルを選んでください。家計簿のバックアップ（JSON）も読めます。</p>
+      <div id="kbPanel"></div>
+    </div>
   </details>
 
   <details class="card" open>
@@ -292,7 +305,7 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v1
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v2
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -604,6 +617,87 @@ $('csvBtn').onclick=()=>{
 $('printBtn').onclick=()=>{document.querySelectorAll('details.card').forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
 $('resetBtn').onclick=()=>{if(confirm('入力を初期値に戻しますか？（保存した案は残ります）')){state=JSON.parse(JSON.stringify(DEF));toForm();update()}};
 
+
+/* ---------- わが家の家計簿から取り込む ---------- */
+const KBKEY='nenkin-sim:kbReport', KBBKEY='nenkin-sim:kbBuckets', KBOKEY='nenkin-sim:kbOpts';
+const KB_YEARLY=['旅行','車両費','寄附・ふるさと納税','税金・手数料'];
+let kbReport=store.get(KBKEY,null);
+function ymShift(m,d){const [y,mo]=m.split('-').map(Number);const x=new Date(y,mo-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+function ymLabel(m){return m.slice(0,4)+'年'+Number(m.slice(5))+'月'}
+// 家計簿のバックアップ(tx配列)からレポート形式を作る：直近12か月(今月は除く)
+function reportFromBackup(d){
+  const tx=(d.tx||[]).filter(t=>t&&t.date&&(t.type==='income'||t.type==='expense'));
+  if(!tx.length) throw new Error('明細がありません');
+  const ms=[...new Set(tx.map(t=>t.date.slice(0,7)))].sort();
+  const now=new Date(), cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  let to=ms[ms.length-1]; if(to===cur&&ms.length>1) to=ymShift(cur,-1);
+  let from=ymShift(to,-11); if(from<ms[0]) from=ms[0];
+  const months=[]; for(let m=from;m<=to;m=ymShift(m,1)) months.push(m);
+  const idx=Object.fromEntries(months.map((m,i)=>[m,i]));
+  const monthly=months.map(m=>({m,inc:{},exp:{}})); let inc=0,exp=0;
+  tx.forEach(t=>{const i=idx[t.date.slice(0,7)]; if(i===undefined)return; const k=t.type==='income'?'inc':'exp', c=t.category||'未分類';
+    monthly[i][k][c]=(monthly[i][k][c]||0)+t.amount; if(k==='inc')inc+=t.amount; else exp+=t.amount;});
+  return {format:'tsukuru-kakeibo-report',v:1,app:'kakeibo',fromBackup:true,from,to,months:months.length,cats:[],monthly,totals:{inc,exp}};
+}
+function kbSums(r){
+  const exp={}, inc={};
+  r.monthly.forEach(mo=>{
+    Object.entries(mo.exp||{}).forEach(([k,v])=>exp[k]=(exp[k]||0)+v);
+    Object.entries(mo.inc||{}).forEach(([k,v])=>inc[k]=(inc[k]||0)+v);
+  });
+  return {exp,inc};
+}
+function kbRender(){
+  const box=$('kbPanel');
+  if(!kbReport){box.innerHTML='';return}
+  const r=kbReport, n=r.months||1, {exp,inc}=kbSums(r);
+  const bk=store.get(KBBKEY,{}), opt=Object.assign({pension:false,other:false},store.get(KBOKEY,{}));
+  const bucket=c=>bk[c]||(KB_YEARLY.includes(c)?'year':'month');
+  const cats=Object.entries(exp).sort((a,b)=>b[1]-a[1]);
+  let mSum=0,ySum=0;
+  cats.forEach(([c,v])=>{const b=bucket(c); if(b==='month')mSum+=v; else if(b==='year')ySum+=v;});
+  const living=Math.round(mSum/n/1000)/10, yearly=Math.round(ySum/n*12/10000);
+  let pen=0,oth=0; Object.entries(inc).forEach(([c,v])=>{if(c.includes('年金'))pen+=v; else oth+=v;});
+  const penM=Math.round(pen/n/1000)/10, othM=Math.round(oth/n/1000)/10;
+  const m1=v=>(Math.round(v/n/1000)/10).toFixed(1);
+  box.innerHTML=`
+    <div class="kb-head"><b>${ymLabel(r.from)}〜${ymLabel(r.to)}</b>（${r.months}か月）${r.fromBackup?'・バックアップから集計':''}</div>
+    <div class="tbl"><table class="kb-tbl">
+      <thead><tr><th>カテゴリ</th><th>月平均</th><th>振り分け</th></tr></thead>
+      <tbody>${cats.map(([c,v])=>`<tr class="${bucket(c)==='none'?'off':''}"><td>${esc(c)}</td><td>${m1(v)}万円</td>
+        <td><select data-c="${esc(c)}"><option value="month"${bucket(c)==='month'?' selected':''}>毎月の生活費</option><option value="year"${bucket(c)==='year'?' selected':''}>年に一度の支出</option><option value="none"${bucket(c)==='none'?' selected':''}>含めない</option></select></td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="kb-sum">毎月の生活費 <b>${living.toFixed(1)}万円/月</b>　年に一度の支出 <b>${yearly}万円/年</b></div>
+    ${pen>0?`<label class="chk"><input type="checkbox" id="kbPen"${opt.pension?' checked':''}>年金収入 月平均 ${penM.toFixed(1)}万円 を「本人の年金」に入れる（配偶者の年金は0にする）</label>`:''}
+    ${oth>0?`<label class="chk"><input type="checkbox" id="kbOth"${opt.other?' checked':''}>その他の収入 月平均 ${othM.toFixed(1)}万円 を「その他の収入」に入れる</label>`:''}
+    <p class="hint">家計簿の年金収入は世帯の口座に入った合計です。本人分・配偶者分を分けたいときは、反映後に手で直してください。</p>
+    <div class="btns"><button class="b p" id="kbApply">入力欄に反映する</button><button class="b" id="kbClose">閉じる</button></div>`;
+  box.querySelectorAll('select[data-c]').forEach(sel=>sel.onchange=()=>{const b=store.get(KBBKEY,{});b[sel.dataset.c]=sel.value;store.set(KBBKEY,b);kbRender()});
+  const saveOpt=()=>store.set(KBOKEY,{pension:$('kbPen')?$('kbPen').checked:false,other:$('kbOth')?$('kbOth').checked:false});
+  if($('kbPen'))$('kbPen').onchange=saveOpt; if($('kbOth'))$('kbOth').onchange=saveOpt;
+  $('kbApply').onclick=()=>{
+    $('living').value=living; $('yearly').value=yearly;
+    if($('kbPen')&&$('kbPen').checked){$('pen').value=penM; if(state.hasSpouse)$('spPen').value=0;}
+    if($('kbOth')&&$('kbOth').checked){$('other').value=othM;}
+    update(); toast('家計簿の数字を反映しました');
+    $('result').scrollIntoView({behavior:'smooth'});
+  };
+  $('kbClose').onclick=()=>{kbReport=null;store.set(KBKEY,null);kbRender()};
+}
+$('kbBtn').onclick=()=>$('kbFile').click();
+$('kbFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  f.text().then(t=>{
+    const d=JSON.parse(t); let r;
+    if(d.format==='tsukuru-kakeibo-report') r=d;
+    else if(Array.isArray(d.tx)) r=reportFromBackup(d);
+    else throw new Error();
+    if(!Array.isArray(r.monthly)||!r.months) throw new Error();
+    kbReport=r; store.set(KBKEY,r); kbRender(); toast('家計簿のレポートを読み込みました');
+  }).catch(()=>alert('家計簿のレポートとして読み込めませんでした。\n家計簿の「支出レポートの書き出し」で作ったファイルを選んでください。'));
+  e.target.value='';
+};
+
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- 入力イベント ---------- */
@@ -616,7 +710,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
-toForm(); renderScen(); update();
+toForm(); renderScen(); update(); kbRender();
 })();
 </script>
 </body>
