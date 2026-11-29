@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#FFFDF7"/>
+  <g stroke="#2C5077" stroke-opacity=".10" stroke-width="3">
+    <path d="M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512"/>
+  </g>
+  <path d="M86 150 C170 160 230 190 290 250 S390 360 426 392" fill="none" stroke="#2C5077" stroke-width="22" stroke-linecap="round"/>
+  <path d="M86 150 C170 160 230 190 290 250 S390 360 426 392 L426 420 L86 420 Z" fill="#2C5077" fill-opacity=".14"/>
+  <g transform="rotate(-8 330 150)">
+    <rect x="262" y="82" width="140" height="140" rx="22" fill="#fff" stroke="#C9472E" stroke-width="12"/>
+    <text x="332" y="146" text-anchor="middle" font-size="58" font-weight="800" fill="#C9472E" font-family="serif">年金</text>
+    <text x="332" y="204" text-anchor="middle" font-size="58" font-weight="800" fill="#C9472E" font-family="serif">手帖</text>
+  </g>
+</svg>
