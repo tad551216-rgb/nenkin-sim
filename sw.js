@@ -1,7 +1,7 @@
 // 年金生活シミュレーション Service Worker
 // キャッシュ名はアプリごとに固有にし、他のつくる手帖アプリのキャッシュを消さない
 const PREFIX = 'nenkin-sim-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
