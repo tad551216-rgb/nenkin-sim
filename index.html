@@ -325,7 +325,7 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v4
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v5
 </footer>
 <div class="toast" id="toast"></div>
 <div class="pdf-ov noprint" id="pdfOv"><div class="pdf-box">
@@ -616,7 +616,9 @@ function renderWhatIf(res){
     ['生活費が月2万円増えると',s=>{s.living+=2;s.livingBands.forEach(b=>b.amt=+b.amt+2)}],
     ['物価が年1%多く上がると',s=>{s.infl+=1}],
     ['運用利回りが年1%高いと',s=>{s.ret+=1}],
-    [state.other>0?'働く期間が2年長いと':'月5万円の収入が70歳まであると',s=>{if(s.other>0)s.otherUntil+=2;else{s.other=5;s.otherUntil=Math.max(70,s.age)}}],
+    (state.other>0&&state.otherUntil>=state.age)
+      ?['働く期間が2年長いと',s=>{s.otherUntil+=2}]
+      :[`これから3年（${state.age+2}歳まで）月5万円の収入があると`,s=>{s.other=5;s.otherUntil=s.age+2}],
   ];
   $('whatif').innerHTML=tests.map(([label,fn])=>{
     const s=JSON.parse(JSON.stringify(state)); fn(s); const r=simulate(s);
