@@ -138,6 +138,10 @@ tr.zero td{background:var(--shu-l)}
 footer{text-align:center; font-size:.75rem; color:var(--sub); padding:16px 0 30px}
 footer a{color:var(--ai)}
 #installBtn{display:none}
+.pdf-ov{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; z-index:20; padding:20px}
+.pdf-ov.show{display:flex}
+.pdf-box{background:var(--bg); border-radius:14px; padding:20px 18px 14px; max-width:420px; width:100%; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.pdf-box p{font-size:.95rem; margin:6px 0 12px}
 .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ai); color:#fff; padding:8px 16px; border-radius:20px; font-size:.9rem; opacity:0; transition:opacity .3s; pointer-events:none; z-index:10}
 .toast.show{opacity:1}
 
@@ -189,6 +193,7 @@ footer a{color:var(--ai)}
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
+    <div class="btns noprint" style="margin-top:10px"><button class="b sm" id="printBtn2">このレポートを印刷（A4・PDF）</button></div>
   </section>
 
   <section class="card">
@@ -299,7 +304,7 @@ footer a{color:var(--ai)}
     </div>
     <div id="scList"></div>
     <div class="btns" style="margin-top:10px">
-      <button class="b" id="printBtn">印刷（A4）</button>
+      <button class="b p" id="printBtn">レポートを印刷（A4・PDF）</button>
       <button class="b" id="csvBtn">表をCSVで保存</button>
       <button class="b" id="exportBtn">バックアップ書き出し</button>
       <label class="b" style="display:inline-block">バックアップ読み込み<input type="file" id="importFile" accept=".json,application/json" hidden></label>
@@ -320,9 +325,18 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v3
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v4
 </footer>
 <div class="toast" id="toast"></div>
+<div class="pdf-ov noprint" id="pdfOv"><div class="pdf-box">
+  <div class="hanko" style="margin:0 auto 10px">年金<br>手帖</div>
+  <p id="pdfMsg"></p>
+  <div class="btns" id="pdfBtns" style="justify-content:center">
+    <button class="b p" id="pdfShare">共有して印刷</button>
+    <button class="b" id="pdfOpen">PDFを開く</button>
+    <button class="b" id="pdfClose">閉じる</button>
+  </div>
+</div></div>
 
 <script>
 (()=>{
@@ -655,7 +669,7 @@ function download(name,text,type){
   a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
-const stamp=()=>new Date().toISOString().slice(0,10);
+const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('exportBtn').onclick=()=>download(`nenkin-sim-backup-${stamp()}.json`,JSON.stringify({app:'nenkin-sim',v:1,current:state,scenarios:store.get(SKEY,[])},null,1),'application/json');
 $('importFile').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
@@ -673,7 +687,176 @@ $('csvBtn').onclick=()=>{
     '"'+r.ev.join('・').replace(/"/g,'""')+'"'].join(',')));
   download(`nenkin-sim-${stamp()}.csv`,'﻿'+'（単位：万円'+(valMode==='real'?'・今の価値':'')+'）\n'+lines.join('\n'),'text/csv');
 };
-$('printBtn').onclick=()=>{document.querySelectorAll('details.card').forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
+/* ---------- 印刷用PDFレポート ---------- */
+// iPhoneのホーム画面アプリでは window.print() が効かないことがあるため、
+// 画面の内容からA4のPDFを作り、共有メニューの「プリント」や保存で印刷する。
+const PW=1190, PH=1684, PM=70; // A4を2倍解像度で(1pt=2px)
+const FONT='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';
+function newPage(){
+  const c=document.createElement('canvas'); c.width=PW; c.height=PH;
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,PW,PH); g.textBaseline='alphabetic';
+  return {c,g};
+}
+function txt(g,s,x,y,size,opt={}){
+  g.font=`${opt.bold?'700 ':''}${size}px ${FONT}`; g.fillStyle=opt.color||'#2B2B2B'; g.textAlign=opt.align||'left';
+  if(opt.max){ let t=String(s); while(t.length>1 && g.measureText(t).width>opt.max) t=t.slice(0,-1); if(t!==String(s)) t=t.slice(0,-1)+'…'; s=t; }
+  g.fillText(s,x,y); g.textAlign='left';
+}
+function wrap(g,s,x,y,size,maxW,lh,opt={}){
+  g.font=`${opt.bold?'700 ':''}${size}px ${FONT}`; let line='', yy=y;
+  for(const ch of String(s)){ if(ch==='\n'||g.measureText(line+ch).width>maxW){ txt(g,line,x,yy,size,opt); yy+=lh; line=ch==='\n'?'':ch; } else line+=ch; }
+  if(line){ txt(g,line,x,yy,size,opt); yy+=lh; }
+  return yy;
+}
+function secTitle(g,s,y){ g.fillStyle='#C9472E'; g.fillRect(PM,y-24,8,30); txt(g,s,PM+20,y,30,{bold:true,color:'#2C5077'}); return y+26; }
+function svgImage(){
+  return new Promise(res=>{
+    const src=$('chart'), wrapEl=src.parentNode, ow=wrapEl.style.width;
+    wrapEl.style.width='640px'; renderChart(simulate(state)); const vb=src.getAttribute('viewBox').split(' ').map(Number);
+    const cl=src.cloneNode(true);
+    cl.setAttribute('xmlns','http://www.w3.org/2000/svg'); cl.setAttribute('width',vb[2]); cl.setAttribute('height',vb[3]);
+    cl.setAttribute('style',`font-family:${FONT}`);
+    cl.querySelectorAll('#cross,#crossDot,#hit').forEach(e=>e.remove());
+    wrapEl.style.width=ow; renderChart(simulate(state));
+    const img=new Image(); img.onload=()=>res({img,w:vb[2],h:vb[3]}); img.onerror=()=>res(null);
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl));
+  });
+}
+function condLines(){
+  const s=state, L=[];
+  L.push(['ご本人の年齢',`${s.age}歳（${s.endAge}歳まで計算）`]);
+  if(s.hasSpouse) L.push(['配偶者の年齢',`${s.spAge}歳`]);
+  L.push(['年金（月・手取り）',`本人 ${s.pen}万円`+(s.hasSpouse?`／配偶者 ${s.spPen}万円（${s.spPenStart}歳から）`:'')]);
+  if(s.other>0) L.push(['その他の収入',`${s.other}万円/月（本人${s.otherUntil}歳まで）`]);
+  L.push(['毎月の生活費',`${s.living}万円/月`]);
+  (s.livingBands||[]).forEach(b=>L.push(['　年代ごと',`${b.from}〜${b.to}歳 ${b.amt}万円/月`]));
+  L.push(['年に一度の支出',`${s.yearly}万円/年`]);
+  L.push(['今の貯蓄',`${Number(s.savings).toLocaleString('ja-JP')}万円`]);
+  L.push(['利回り・物価・年金改定',`年${s.ret}% ・ 年${s.infl}% ・ 年${s.penUp}%`]);
+  if(s.useSingle) L.push(['一人の世帯',`本人${s.singleAge}歳から 年金${s.singlePen}万円/月・生活費${s.singleRate}%`]);
+  (s.events||[]).slice().sort((a,b)=>a.age-b.age).forEach(e=>L.push(['　'+(e.type==='in'?'臨時収入':'大きな出費'),`${e.age}歳 ${e.name||''} ${e.amt}万円`]));
+  return L;
+}
+async function buildReportPages(){
+  const pages=[]; const today=new Date().toLocaleDateString('ja-JP');
+  const res=simulate(state);
+  let P=newPage(), g=P.g, y=PM+40;
+  // 見出し
+  g.strokeStyle='#C9472E'; g.lineWidth=5; g.strokeRect(PW-PM-96,PM-6,96,96);
+  txt(g,'年金',PW-PM-48,PM+38,30,{bold:true,color:'#C9472E',align:'center'});
+  txt(g,'手帖',PW-PM-48,PM+76,30,{bold:true,color:'#C9472E',align:'center'});
+  txt(g,'年金生活シミュレーション',PM,y,46,{bold:true,color:'#2C5077'});
+  txt(g,`作成日 ${today}　｜　金額の表示：${valMode==='real'?'今のお金の価値':'その年の金額'}`,PM,y+42,22,{color:'#6B6B6B'});
+  g.fillStyle='#2C5077'; g.fillRect(PM,y+62,PW-2*PM,4); y+=118;
+  // 見通し
+  y=secTitle(g,'見通し',y)+16;
+  g.fillStyle='#E6EDF4'; g.fillRect(PM,y,PW-2*PM,150);
+  txt(g,$('heroMsg').textContent,PM+30,y+48,26);
+  txt(g,$('heroBig').textContent,PM+30,y+104,52,{bold:true,color:res.depleted!==null?'#C9472E':'#2C5077'});
+  txt(g,$('heroSub').textContent,PM+30,y+138,21,{color:'#6B6B6B',max:PW-2*PM-60});
+  y+=170;
+  const kp=[...document.querySelectorAll('#kpis .kpi')].map(k=>[k.querySelector('.k').textContent,k.querySelector('.v').textContent]);
+  const kw=(PW-2*PM-30)/2;
+  kp.forEach((k,i)=>{const x=PM+(i%2)*(kw+30), yy=y+Math.floor(i/2)*72; txt(g,k[0],x,yy+22,20,{color:'#6B6B6B'}); txt(g,k[1],x,yy+52,28,{bold:true});});
+  y+=Math.ceil(kp.length/2)*72+40;
+  // グラフ
+  y=secTitle(g,'貯蓄残高の移り変わり',y)+14;
+  const si=await svgImage();
+  if(si){ let w=PW-2*PM, h=w*si.h/si.w; if(h>520){h=520; w=h*si.w/si.h;} g.drawImage(si.img,PM+(PW-2*PM-w)/2,y,w,h); y+=h+16; }
+  // もしも
+  y=secTitle(g,'もしも…（一つだけ変えた場合）',y)+18;
+  document.querySelectorAll('#whatif li').forEach(li=>{
+    const sp=li.querySelectorAll('span'); txt(g,sp[0].textContent,PM+10,y+8,23); txt(g,sp[sp.length-1].textContent,PW-PM-10,y+8,23,{bold:true,align:'right'});
+    g.strokeStyle='#E6E0D0'; g.lineWidth=1; g.beginPath(); g.moveTo(PM,y+22); g.lineTo(PW-PM,y+22); g.stroke(); y+=44;
+  });
+  pages.push(P);
+
+  // 2ページ目：入力した条件
+  P=newPage(); g=P.g; y=PM+30;
+  y=secTitle(g,'入力した条件',y)+22;
+  condLines().forEach(([k,v])=>{
+    txt(g,k,PM+10,y,22,{color:'#6B6B6B'});
+    y=wrap(g,v,PM+330,y,22,PW-2*PM-340,32);
+    g.strokeStyle='#EEE9DC'; g.lineWidth=1; g.beginPath(); g.moveTo(PM,y-22); g.lineTo(PW-PM,y-22); g.stroke(); y+=8;
+  });
+  y+=24;
+  // 年ごとの表
+  const sp=state.hasSpouse;
+  const cols=[['本人',70,'c'],['西暦',80,'c']].concat(sp?[['配偶者',80,'c']]:[]).concat([['年金',100],['その他収入',110],['支出',100],['運用益',90],['収支',100],['年末の貯蓄',130],['メモ',0,'l']]);
+  const fixed=cols.reduce((a,c)=>a+c[1],0); cols[cols.length-1][1]=PW-2*PM-fixed;
+  const RH=30;
+  const head=yy=>{ g.fillStyle='#E6EDF4'; g.fillRect(PM,yy-22,PW-2*PM,RH+4); let x=PM; cols.forEach(([n,w,a])=>{ txt(g,n,a==='c'?x+w/2:a==='l'?x+6:x+w-8,yy,18,{bold:true,color:'#2C5077',align:a==='c'?'center':a==='l'?'left':'right'}); x+=w;}); return yy+RH+6; };
+  const tableTitle=yy=>secTitle(g,`年ごとの表（単位：万円${valMode==='real'?'・今のお金の価値':''}）`,yy)+30;
+  y=tableTitle(y); y=head(y);
+  let zeroMarked=false;
+  res.rows.forEach((r,ri)=>{
+    if(y>PH-PM-40){ pages.push(P); P=newPage(); g=P.g; y=PM+30; y=tableTitle(y); y=head(y); }
+    const prev=res.rows[ri-1];
+    const memo=r.ev.join('・')+(r.single&&state.useSingle&&r.age===state.singleAge?' 一人の世帯に':'')+(prev&&prev.livingM!==r.livingM?` 生活費${r.livingM}万円/月に`:'');
+    if(!zeroMarked&&r.bal<0){ g.fillStyle='#FBEAE6'; g.fillRect(PM,y-21,PW-2*PM,RH); zeroMarked=true; }
+    else if(r.ev.length){ g.fillStyle='#FFF8EC'; g.fillRect(PM,y-21,PW-2*PM,RH); }
+    const vals=[r.age+'歳',String(r.year)].concat(sp?[r.single?'―':r.spAge+'歳']:[]).concat([fmt(val(r,r.pension)),fmt(val(r,r.income-r.pension)),fmt(val(r,r.expense)),fmt(val(r,r.interest)),fmt(val(r,r.net),true),fmt(val(r,r.bal)),memo]);
+    let x=PM;
+    cols.forEach(([n,w,a],ci)=>{
+      const neg=(n==='収支'&&r.net<0)||(n==='年末の貯蓄'&&r.bal<0);
+      txt(g,vals[ci],a==='c'?x+w/2:a==='l'?x+6:x+w-8,y,18,{align:a==='c'?'center':a==='l'?'left':'right',color:neg?'#C9472E':'#2B2B2B',bold:neg,max:a==='l'?w-10:undefined});
+      x+=w;
+    });
+    g.strokeStyle='#EEE9DC'; g.lineWidth=1; g.beginPath(); g.moveTo(PM,y+9); g.lineTo(PW-PM,y+9); g.stroke();
+    y+=RH;
+  });
+  // 注意書き
+  const note='※ 入力した数字から単純に計算した概算です。税金・社会保険料・医療や介護の自己負担の変化、年金制度の改定などは自動では反映しません。大切な判断の前には専門家にご確認ください。';
+  if(y>PH-PM-110){ pages.push(P); P=newPage(); g=P.g; y=PM+30; }
+  wrap(g,note,PM,y+30,18,PW-2*PM,28,{color:'#6B6B6B'});
+  pages.push(P);
+  // ページ番号
+  pages.forEach((p,i)=>txt(p.g,`つくる手帖 ── 年金生活シミュレーション　${i+1} / ${pages.length}`,PW/2,PH-36,17,{color:'#9A9A9A',align:'center'}));
+  return pages;
+}
+function makePdf(pages){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const push=b=>{ if(typeof b==='string') b=enc.encode(b); parts.push(b); len+=b.length; };
+  const obj=(n,body)=>{ offs[n]=len; push(`${n} 0 obj\n`); body(); push('\nendobj\n'); };
+  const W=595.28, H=841.89, N=pages.length;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`));
+  pages.forEach((p,i)=>{
+    const pn=3+i*3, cn=pn+1, im=pn+2;
+    const b64=p.c.toDataURL('image/jpeg',0.9).split(',')[1], bin=atob(b64), jpg=new Uint8Array(bin.length);
+    for(let k=0;k<bin.length;k++) jpg[k]=bin.charCodeAt(k);
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pn,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>`));
+    obj(cn,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(im,()=>{ push(`<< /Type /XObject /Subtype /Image /Width ${PW} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); push('\nendstream'); });
+  });
+  const total=3+N*3, xref=len;
+  let x=`xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i=1;i<total;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let pdfFile=null, pdfUrl=null;
+async function makeReport(){
+  const ov=$('pdfOv'); ov.classList.add('show'); $('pdfMsg').textContent='レポートを作っています…'; $('pdfBtns').style.display='none';
+  try{
+    const pages=await buildReportPages();
+    const blob=makePdf(pages);
+    const name=`年金シミュレーション_${stamp()}.pdf`;
+    pdfFile=new File([blob],name,{type:'application/pdf'});
+    if(pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl=URL.createObjectURL(blob);
+    $('pdfMsg').innerHTML=`A4 ${pages.length}ページのレポートができました。<br>「共有して印刷」からプリンターを選ぶか、PDFを開いて印刷・保存してください。`;
+    $('pdfShare').style.display=(navigator.canShare&&navigator.canShare({files:[pdfFile]}))?'':'none';
+    $('pdfBtns').style.display='';
+  }catch(e){ $('pdfMsg').textContent='レポートを作れませんでした（'+e.message+'）'; $('pdfBtns').style.display=''; $('pdfShare').style.display='none'; }
+}
+$('pdfShare').onclick=()=>{ navigator.share({files:[pdfFile],title:'年金生活シミュレーション'}).catch(()=>{}); };
+$('pdfOpen').onclick=()=>{ const a=document.createElement('a'); a.href=pdfUrl; a.download=pdfFile.name; a.target='_blank'; document.body.appendChild(a); a.click(); a.remove(); };
+$('pdfClose').onclick=()=>$('pdfOv').classList.remove('show');
+
+$('printBtn').onclick=makeReport; $('printBtn2').onclick=makeReport;
 $('resetBtn').onclick=()=>{if(confirm('入力を初期値に戻しますか？（保存した案は残ります）')){state=JSON.parse(JSON.stringify(DEF));toForm();update()}};
 
 
