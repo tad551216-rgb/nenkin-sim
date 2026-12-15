@@ -77,7 +77,7 @@ button.b.sm{padding:5px 10px; font-size:.85rem}
 .ev{display:grid; grid-template-columns:64px 1fr 84px 104px 30px; gap:6px; align-items:center; margin-bottom:6px}
 .ev input,.ev select{padding:7px 6px; font-size:.95rem}
 .ev .x{border:none; background:none; color:var(--shu); font-size:1.3rem; cursor:pointer}
-.bd,.bdh{display:grid; grid-template-columns:78px 58px 1em 58px 1fr 30px; gap:6px; align-items:center; margin-bottom:6px}
+.bd,.bdh{display:grid; grid-template-columns:64px 1em 64px 1fr 30px; gap:6px; align-items:center; margin-bottom:6px}
 .bdh{font-size:.75rem; color:var(--sub); margin-bottom:2px}
 .bd input,.bd select{padding:7px 6px; font-size:.95rem}
 .who{font-weight:700; color:var(--ai); font-size:.92rem; margin:10px 0 4px; padding-bottom:2px; border-bottom:1px dashed var(--line)}
@@ -273,11 +273,21 @@ footer a{color:var(--ai)}
     </div>
     <div class="sub">
       <div class="hint" style="margin-top:0"><b style="color:var(--ai)">年代ごとの生活費</b>（任意）── ある年齢の間だけ、毎月の生活費を変えられます。</div>
-      <div class="bdh"><span>だれ</span><span>年齢</span><span></span><span></span><span>生活費(万円/月)</span><span></span></div>
+      <div class="who">ご本人の年代ごとの生活費（ご本人の年齢）</div>
+      <div class="bdh"><span>何歳から</span><span></span><span>何歳まで</span><span>生活費(万円/月)</span><span></span></div>
       <div id="bands"></div>
       <div class="btns noprint">
-        <button class="b sm" id="addBand">＋ 年代を追加</button>
+        <button class="b sm" id="addBand">＋ 本人の年代を追加</button>
         <button class="b sm" id="presetBand">10年ごとに分ける</button>
+      </div>
+      <div id="spBandBox">
+        <div class="who">配偶者の年代ごとの生活費（配偶者の年齢）</div>
+        <div class="bdh"><span>何歳から</span><span></span><span>何歳まで</span><span>生活費(万円/月)</span><span></span></div>
+        <div id="spBands"></div>
+        <div class="btns noprint">
+          <button class="b sm" id="addSpBand">＋ 配偶者の年代を追加</button>
+          <button class="b sm" id="presetSpBand">10年ごとに分ける</button>
+        </div>
       </div>
       <p class="hint">年齢はその人自身の年齢です。指定のない年齢は上の「毎月の生活費」で計算します。範囲が重なるときは下の行が優先です。金額は今の値段で入力してください。</p>
     </div>
@@ -355,7 +365,7 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v8
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v9
 </footer>
 <div class="toast" id="toast"></div>
 <div class="pdf-ov noprint" id="pdfOv"><div class="pdf-box">
@@ -439,7 +449,7 @@ function ageFromBirth(ym){
 }
 function vis(){
   $('spouseBox').style.display=state.hasSpouse?'':'none';
-  ['spIncBox','spExpBox','spSavBox'].forEach(id=>$(id).style.display=state.hasSpouse?'':'none');
+  ['spIncBox','spExpBox','spSavBox','spBandBox'].forEach(id=>$(id).style.display=state.hasSpouse?'':'none');
   $('useSingle').closest('details').style.display=state.hasSpouse?'':'none';
   $('tblView').style.display=state.hasSpouse?'':'none';
   $('spOtherUntilBox').style.opacity=state.spOtherEnd?'.45':''; $('spOtherUntil').readOnly=!!state.spOtherEnd;
@@ -450,20 +460,23 @@ function vis(){
 
 /* ---------- 年代ごとの生活費 ---------- */
 function renderBands(){
-  const box=$('bands'); box.innerHTML='';
-  state.livingBands.forEach((b,i)=>{
-    const who=b.who||'self';
-    const d=document.createElement('div'); d.className='bd';
-    d.innerHTML=`<select data-k="who" aria-label="だれ"><option value="self"${who==='self'?' selected':''}>本人</option>${state.hasSpouse?`<option value="sp"${who==='sp'?' selected':''}>配偶者</option>`:''}</select>
-      <input type="number" inputmode="numeric" value="${b.from}" data-k="from" aria-label="何歳から">
-      <span class="t">〜</span>
-      <input type="number" inputmode="numeric" value="${b.to}" data-k="to" aria-label="何歳まで">
-      <input type="number" inputmode="decimal" step="0.1" value="${b.amt}" data-k="amt" aria-label="生活費（万円/月）">
-      <button class="x" aria-label="削除">×</button>`;
-    d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const k=el.dataset.k; b[k]=k==='who'?el.value:num(el.value,0);update()}));
-    d.querySelector('.x').onclick=()=>{state.livingBands.splice(i,1);renderBands();update()};
-    box.appendChild(d);
+  [['self','bands'],['sp','spBands']].forEach(([who,id])=>{
+    const box=$(id); box.innerHTML='';
+    const list=state.livingBands.filter(b=>(b.who||'self')===who);
+    if(!list.length){ box.innerHTML=`<p class="hint" style="margin:2px 0 6px">まだありません（ずっと「毎月の生活費」で計算）</p>`; return; }
+    list.forEach(b=>{
+      const d=document.createElement('div'); d.className='bd';
+      d.innerHTML=`<input type="number" inputmode="numeric" value="${b.from}" data-k="from" aria-label="何歳から">
+        <span class="t">〜</span>
+        <input type="number" inputmode="numeric" value="${b.to}" data-k="to" aria-label="何歳まで">
+        <input type="number" inputmode="decimal" step="0.1" value="${b.amt}" data-k="amt" aria-label="生活費（万円/月）">
+        <button class="x" aria-label="削除">×</button>`;
+      d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{b[el.dataset.k]=num(el.value,0);update()}));
+      d.querySelector('.x').onclick=()=>{state.livingBands.splice(state.livingBands.indexOf(b),1);renderBands();update()};
+      box.appendChild(d);
+    });
   });
+  $('spBandBox').style.display=state.hasSpouse?'':'none';
 }
 // who: 'self' | 'sp'。年齢はその人自身の年齢
 function livingAt(s,who,age){
@@ -471,23 +484,30 @@ function livingAt(s,who,age){
   (s.livingBands||[]).forEach(b=>{ if((b.who||'self')===who && age>=+b.from && age<=+b.to) v=+b.amt; });
   return v;
 }
-$('addBand').onclick=()=>{
+function addBandFor(who){
   fromForm();
-  const last=state.livingBands.filter(b=>(b.who||'self')==='self').pop();
-  const from=last?(+last.to+1):Math.max(state.age,Math.ceil((state.age+1)/10)*10);
-  state.livingBands.push({who:'self',from,to:from+9,amt:Math.round(state.living*0.9*10)/10});
+  const age=who==='sp'?state.spAge:state.age, base=who==='sp'?state.spLiving:state.living;
+  const last=state.livingBands.filter(b=>(b.who||'self')===who).pop();
+  const from=last?(+last.to+1):Math.max(age,Math.ceil((age+1)/10)*10);
+  state.livingBands.push({who,from,to:from+9,amt:Math.round(base*0.9*10)/10});
   renderBands();update();
-};
-$('presetBand').onclick=()=>{
+}
+function presetFor(who){
   fromForm();
-  if(state.livingBands.length && !confirm('今の「年代ごとの生活費」を置き換えます。よろしいですか？'))return;
-  const bands=[];
-  const mk=(who,age,base,endAge)=>{ let from=age,k=0; while(from<=endAge){ const to=Math.min(endAge,Math.floor(from/10)*10+9); bands.push({who,from,to,amt:Math.round(base*Math.max(0.6,1-0.1*k)*10)/10}); from=to+1; k++; } };
-  mk('self',state.age,state.living,state.endAge);
-  if(state.hasSpouse) mk('sp',state.spAge,state.spLiving,state.spAge+(state.endAge-state.age));
-  state.livingBands=bands; renderBands(); update();
+  const mine=state.livingBands.filter(b=>(b.who||'self')===who);
+  if(mine.length && !confirm(`今の「${who==='sp'?'配偶者':'ご本人'}の年代ごとの生活費」を置き換えます。よろしいですか？`))return;
+  const age=who==='sp'?state.spAge:state.age, base=who==='sp'?state.spLiving:state.living;
+  const endAge=who==='sp'? state.spAge+(state.endAge-state.age) : state.endAge;
+  const bands=[]; let from=age,k=0;
+  while(from<=endAge){ const to=Math.min(endAge,Math.floor(from/10)*10+9); bands.push({who,from,to,amt:Math.round(base*Math.max(0.6,1-0.1*k)*10)/10}); from=to+1; k++; }
+  state.livingBands=state.livingBands.filter(b=>(b.who||'self')!==who).concat(bands);
+  renderBands(); update();
   toast('10年ごとに1割ずつ減らす例を入れました。金額は自由に直せます');
-};
+}
+$('addBand').onclick=()=>addBandFor('self');
+$('addSpBand').onclick=()=>addBandFor('sp');
+$('presetBand').onclick=()=>presetFor('self');
+$('presetSpBand').onclick=()=>presetFor('sp');
 
 /* ---------- イベント ---------- */
 function renderEvents(){
@@ -541,7 +561,7 @@ function simulate(s){
     if(single && !moved){
       const amt=Math.max(0,bal[gone])*Math.min(100,Math.max(0,s.singleMove))/100;
       bal[surv]+=amt; bal[gone]=0; moved=true;
-      notesNow.push(`${M}月から${NM[surv]}一人の世帯（${NM[gone]}の貯蓄から${Math.round(amt).toLocaleString('ja-JP')}万円を移す）`);
+      notesNow.push([`${M}月から${NM[surv]}一人の世帯（${NM[gone]}の貯蓄から${Math.round(amt).toLocaleString('ja-JP')}万円を移す）`,null]);
     }
     const alive=[!(single&&gone===0), sp && !(single&&gone===1)];
     const pen=[0,0], oth=[0,0], liv=[0,0], yr=[0,0], eIn=[0,0], eOut=[0,0];
@@ -558,12 +578,12 @@ function simulate(s){
     evs.forEach(({e,who,et})=>{ if(et===T){
       const k=(single&&who===gone)? surv : who, a=e.amt*fi;
       if(e.type==='in') eIn[k]+=a; else eOut[k]+=a;
-      evNames.push((e.name||(e.type==='in'?'臨時収入':'出費'))+(sp?`（${NM[k]}）`:''));
+      evNames.push([(e.name||(e.type==='in'?'臨時収入':'出費'))+(sp?`（${NM[k]}）`:''),k]);
     }});
     if(!row || row.year!==Y){
       if(row) rows.push(row);
-      row={i:rows.length,year:Y,age:Y-bY,spAge:Y-sbY,months:0,single:false,ev:[],notes:[],fi:1,P:[blank(),blank()],pension:0,other:0,income:0,expense:0,interest:0,net:0,bal:0};
-      if(rows.length===0 && M>1) row.notes.push(`${M}月から`);
+      row={i:rows.length,year:Y,age:Y-bY,spAge:Y-sbY,months:0,single:false,ev:[],notes:[],nw:[],fi:1,P:[blank(),blank()],pension:0,other:0,income:0,expense:0,interest:0,net:0,bal:0};
+      if(rows.length===0 && M>1){ row.notes.push(`${M}月から`); row.nw.push(null); }
     }
     const mon=[];
     for(let k=0;k<2;k++){
@@ -573,6 +593,7 @@ function simulate(s){
       const P=row.P[k]; P.pension+=pen[k]; P.other+=oth[k]+eIn[k]; P.income+=income; P.expense+=expense; P.interest+=interest;
       P.net=P.income+P.interest-P.expense; P.bal=bal[k];
       mon.push({inc:pen[k]+oth[k], out:liv[k]+yr[k]});
+      P.livM=liv[k]/fi;
       if(!dep[k] && (k===0||sp) && bal[k]<-1e-9){ dep[k]={who:k,y:Y,m:M,T,age:k?sag:ag,am:k?sam:am,rowAge:Y-bY}; }
     }
     if(t===0) firstMonth=mon;
@@ -580,15 +601,15 @@ function simulate(s){
     const flags={spPenOn,o0:oOn[0],o1:oOn[1],lv0:lv[0],lv1:lv[1]};
     if(prevFlags){
       const who=k=>sp?NM[k]+'の':'';
-      if(flags.spPenOn&&!prevFlags.spPenOn&&!single) notesNow.push(`${M}月から配偶者の年金`);
-      if(!flags.o0&&prevFlags.o0) notesNow.push(`${M}月から${who(0)}その他収入なし`);
-      if(!flags.o1&&prevFlags.o1) notesNow.push(`${M}月から配偶者のその他収入なし`);
-      if(!single && flags.lv0!==prevFlags.lv0) notesNow.push(`${M}月から${who(0)}生活費${lv[0]}万円/月`);
-      if(!single && sp && flags.lv1!==prevFlags.lv1) notesNow.push(`${M}月から配偶者の生活費${lv[1]}万円/月`);
+      if(flags.spPenOn&&!prevFlags.spPenOn&&!single) notesNow.push([`${M}月から配偶者の年金`,1]);
+      if(!flags.o0&&prevFlags.o0) notesNow.push([`${M}月から${who(0)}その他収入なし`,0]);
+      if(!flags.o1&&prevFlags.o1) notesNow.push([`${M}月から配偶者のその他収入なし`,1]);
+      if(!single && flags.lv0!==prevFlags.lv0) notesNow.push([`${M}月から${who(0)}生活費${lv[0]}万円/月`,0]);
+      if(!single && sp && flags.lv1!==prevFlags.lv1) notesNow.push([`${M}月から配偶者の生活費${lv[1]}万円/月`,1]);
     }
     prevFlags=flags;
-    notesNow.forEach(n=>row.notes.push(n));
-    evNames.forEach(n=>{row.ev.push(n); row.notes.push(n);});
+    notesNow.forEach(([t,w])=>{row.notes.push(t); row.nw.push(w);});
+    evNames.forEach(([n,w])=>{row.ev.push(n); row.notes.push(n); row.nw.push(w);});
     row.months++; row.fi=fi; row.single=row.single||single;
     ['pension','other','income','expense','interest','net','bal'].forEach(f=>row[f]=row.P[0][f]+row.P[1][f]);
   }
@@ -748,17 +769,19 @@ function renderTable(res){
   const sp=state.hasSpouse, v=sp?tblView:'all';
   const pick=r=>v==='all'?r:r.P[+v];
   const extra=sp&&v==='all';
-  const h=`<thead><tr><th>本人</th><th>西暦</th>${sp?'<th>配偶者</th>':''}<th>年金</th><th>その他収入</th><th>支出</th><th>運用益</th><th>収支</th><th>年末の貯蓄</th>${extra?'<th>うち本人</th><th>うち配偶者</th>':''}<th>メモ</th></tr></thead>`;
+  const per=sp&&v!=='all';
+  const h=`<thead><tr><th>本人</th><th>西暦</th>${sp?'<th>配偶者</th>':''}${per?'<th>生活費/月<br><small>今の値段</small></th>':''}<th>年金</th><th>その他収入</th><th>支出</th><th>運用益</th><th>収支</th><th>年末の貯蓄</th>${extra?'<th>うち本人</th><th>うち配偶者</th>':''}<th>メモ</th></tr></thead>`;
   let zeroMarked=false;
   const b=res.rows.map(r=>{
     const q=pick(r);
     let cls=r.ev.length?'ev-row':'';
     if(!zeroMarked && q.bal<0){cls='zero';zeroMarked=true}
-    return `<tr class="${cls}"><td>${r.age}歳</td><td>${r.year}</td>${sp?`<td>${r.spAge}歳</td>`:''}
+    const memo=r.notes.filter((t,j)=>!per||r.nw[j]===null||r.nw[j]===undefined||r.nw[j]===+v).join('・');
+    return `<tr class="${cls}"><td>${r.age}歳</td><td>${r.year}</td>${sp?`<td>${r.spAge}歳</td>`:''}${per?`<td>${(Math.round(q.livM*10)/10).toFixed(1)}</td>`:''}
       <td>${fmt(val(r,q.pension))}</td><td>${fmt(val(r,q.income-q.pension))}</td><td>${fmt(val(r,q.expense))}</td><td>${fmt(val(r,q.interest))}</td>
       <td class="${q.net<0?'neg':''}">${fmt(val(r,q.net),true)}</td><td class="${q.bal<0?'neg':''}">${fmt(val(r,q.bal))}</td>
       ${extra?`<td class="${r.P[0].bal<0?'neg':''}">${fmt(val(r,r.P[0].bal))}</td><td class="${r.P[1].bal<0?'neg':''}">${fmt(val(r,r.P[1].bal))}</td>`:''}
-      <td style="text-align:left">${esc(r.notes.join('・'))}</td></tr>`;
+      <td style="text-align:left">${esc(memo)}</td></tr>`;
   }).join('');
   $('tbl').innerHTML=h+'<tbody>'+b+'</tbody>';
 }
