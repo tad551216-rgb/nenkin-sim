@@ -74,15 +74,18 @@ button.b.sm{padding:5px 10px; font-size:.85rem}
 .btns{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0}
 
 /* events */
-.ev{display:grid; grid-template-columns:70px 1fr 96px 74px 34px; gap:6px; align-items:center; margin-bottom:6px}
+.ev{display:grid; grid-template-columns:64px 1fr 84px 104px 30px; gap:6px; align-items:center; margin-bottom:6px}
 .ev input,.ev select{padding:7px 6px; font-size:.95rem}
 .ev .x{border:none; background:none; color:var(--shu); font-size:1.3rem; cursor:pointer}
-.bd,.bdh{display:grid; grid-template-columns:68px 1.2em 68px 1fr 34px; gap:6px; align-items:center; margin-bottom:6px}
+.bd,.bdh{display:grid; grid-template-columns:78px 58px 1em 58px 1fr 30px; gap:6px; align-items:center; margin-bottom:6px}
 .bdh{font-size:.75rem; color:var(--sub); margin-bottom:2px}
-.bd input{padding:7px 6px; font-size:.95rem}
+.bd input,.bd select{padding:7px 6px; font-size:.95rem}
+.who{font-weight:700; color:var(--ai); font-size:.92rem; margin:10px 0 4px; padding-bottom:2px; border-bottom:1px dashed var(--line)}
+.who:first-child{margin-top:0}
+.tview{margin:0 0 8px}
 .bd .x{border:none; background:none; color:var(--shu); font-size:1.3rem; cursor:pointer}
 .bd .t{text-align:center; color:var(--sub)}
-.evh{display:grid; grid-template-columns:70px 1fr 96px 74px 34px; gap:6px; font-size:.75rem; color:var(--sub)}
+.evh{display:grid; grid-template-columns:64px 1fr 84px 104px 30px; gap:6px; font-size:.75rem; color:var(--sub)}
 
 /* result */
 .hero{display:flex; gap:14px; align-items:center}
@@ -146,7 +149,7 @@ footer a{color:var(--ai)}
 .toast.show{opacity:1}
 
 @media (max-width:520px){
-  .ev,.evh{grid-template-columns:58px 1fr 80px 64px 28px}
+  .ev,.evh{grid-template-columns:52px 1fr 62px 92px 24px}
   .hero .big{font-size:1.6rem}
   header h1{font-size:.95rem; white-space:nowrap}
   header{gap:8px; padding-left:12px; padding-right:10px}
@@ -232,13 +235,22 @@ footer a{color:var(--ai)}
 
   <details class="card" open>
     <summary><h2>2. 毎月の収入（手取り）</h2></summary>
+    <div class="who">ご本人</div>
     <div class="grid">
-      <label class="f">ご本人の年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="pen"><span class="unit">万円/月</span></div></label>
-      <label class="f" id="spPenBox">配偶者の年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spPen"><span class="unit">万円/月</span></div></label>
-      <label class="f">配偶者の年金が始まる時（配偶者の年齢）<div class="row"><input type="number" inputmode="numeric" id="spPenStart"><span class="unit">歳</span></div></label>
-      <label class="f">その他の収入（仕事・家賃など）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="other"><span class="unit">万円/月</span></div></label>
+      <label class="f">年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="pen"><span class="unit">万円/月</span></div></label>
+      <label class="f">その他の収入（給与・家賃など）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="other"><span class="unit">万円/月</span></div></label>
       <label class="f">その他の収入が終わる年月（例：退職月）<div class="row"><input type="month" id="otherEnd"><span class="unit">まで</span></div></label>
       <label class="f" id="otherUntilBox">または 本人が何歳まで<div class="row"><input type="number" inputmode="numeric" id="otherUntil"><span class="unit">歳</span></div></label>
+    </div>
+    <div id="spIncBox">
+      <div class="who">配偶者</div>
+      <div class="grid">
+        <label class="f">年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spPen"><span class="unit">万円/月</span></div></label>
+        <label class="f">年金が始まる年齢<div class="row"><input type="number" inputmode="numeric" id="spPenStart"><span class="unit">歳</span></div></label>
+        <label class="f">その他の収入（パートなど）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spOther"><span class="unit">万円/月</span></div></label>
+        <label class="f">その他の収入が終わる年月<div class="row"><input type="month" id="spOtherEnd"><span class="unit">まで</span></div></label>
+        <label class="f" id="spOtherUntilBox">または 配偶者が何歳まで<div class="row"><input type="number" inputmode="numeric" id="spOtherUntil"><span class="unit">歳</span></div></label>
+      </div>
     </div>
     <p class="hint">給与などの終わりが決まっているときは「終わる年月」を入れてください（例：12月末退職なら「12月」まで。その月の分まで入ります）。空欄のときは「何歳まで」で、次の年齢の誕生月の前の月までになります。</p>
     <p class="hint">年金は2か月ごとの振込額を2で割った「月あたりの手取り」で入れると実感に近くなります（税・保険料が引かれた後の額）。</p>
@@ -246,19 +258,28 @@ footer a{color:var(--ai)}
 
   <details class="card" open>
     <summary><h2>3. 支出</h2></summary>
+    <div class="who">ご本人</div>
     <div class="grid">
       <label class="f">毎月の生活費<div class="row"><input type="number" inputmode="decimal" step="0.1" id="living"><span class="unit">万円/月</span></div></label>
       <label class="f">年に一度の支出（固定資産税・保険・帰省など）<div class="row"><input type="number" inputmode="decimal" step="1" id="yearly"><span class="unit">万円/年</span></div></label>
     </div>
+    <div id="spExpBox">
+      <div class="who">配偶者</div>
+      <div class="grid">
+        <label class="f">毎月の生活費<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spLiving"><span class="unit">万円/月</span></div></label>
+        <label class="f">年に一度の支出<div class="row"><input type="number" inputmode="decimal" step="1" id="spYearly"><span class="unit">万円/年</span></div></label>
+      </div>
+      <p class="hint">食費・光熱費など二人で使う費用は、実際に払う人の欄に入れるか、分けて入れてください。</p>
+    </div>
     <div class="sub">
       <div class="hint" style="margin-top:0"><b style="color:var(--ai)">年代ごとの生活費</b>（任意）── ある年齢の間だけ、毎月の生活費を変えられます。</div>
-      <div class="bdh"><span>本人年齢</span><span></span><span></span><span>生活費(万円/月)</span><span></span></div>
+      <div class="bdh"><span>だれ</span><span>年齢</span><span></span><span></span><span>生活費(万円/月)</span><span></span></div>
       <div id="bands"></div>
       <div class="btns noprint">
         <button class="b sm" id="addBand">＋ 年代を追加</button>
         <button class="b sm" id="presetBand">10年ごとに分ける</button>
       </div>
-      <p class="hint">指定のない年齢は上の「毎月の生活費」で計算します。範囲が重なるときは下の行が優先です。金額は今の値段で入力してください。</p>
+      <p class="hint">年齢はその人自身の年齢です。指定のない年齢は上の「毎月の生活費」で計算します。範囲が重なるときは下の行が優先です。金額は今の値段で入力してください。</p>
     </div>
     <div class="sub noprint">
       <button class="b" id="kbBtn">わが家の家計簿から取り込む</button>
@@ -271,28 +292,31 @@ footer a{color:var(--ai)}
   <details class="card" open>
     <summary><h2>4. 貯蓄と物価</h2></summary>
     <div class="grid">
-      <label class="f">今の貯蓄（預金・運用の合計）<div class="row"><input type="number" inputmode="decimal" step="10" id="savings"><span class="unit">万円</span></div></label>
+      <label class="f">ご本人の今の貯蓄（預金・運用）<div class="row"><input type="number" inputmode="decimal" step="10" id="savings"><span class="unit">万円</span></div></label>
+      <label class="f" id="spSavBox">配偶者の今の貯蓄（預金・運用）<div class="row"><input type="number" inputmode="decimal" step="10" id="spSavings"><span class="unit">万円</span></div></label>
       <label class="f">貯蓄の運用利回り（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="ret"><span class="unit">%</span></div></label>
       <label class="f">物価の上がり方（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="infl"><span class="unit">%</span></div></label>
       <label class="f">年金額の上がり方（年）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="penUp"><span class="unit">%</span></div></label>
     </div>
-    <p class="hint">年金は物価ほどは上がらない仕組みのため、物価より少し低めにしておくと控えめな見通しになります。預金だけなら利回りは0〜0.3%程度で。</p>
+    <p class="hint">年金は物価ほどは上がらない仕組みのため、物価より少し低めにしておくと控えめな見通しになります。預金だけなら利回りは0〜0.3%程度で。貯蓄は一人ずつ別に計算し、片方が足りなくなっても、もう片方からは補いません。</p>
   </details>
 
   <details class="card">
     <summary><h2>5. 一人暮らしになった後（任意）</h2></summary>
-    <label class="chk"><input type="checkbox" id="useSingle">ある年齢から一人の世帯として計算する</label>
+    <label class="chk"><input type="checkbox" id="useSingle">ある時期から一人の世帯として計算する</label>
     <div id="singleBox" class="grid">
-      <label class="f">ご本人が何歳から<div class="row"><input type="number" inputmode="numeric" id="singleAge"><span class="unit">歳</span></div></label>
-      <label class="f">その後の年金（世帯の合計）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="singlePen"><span class="unit">万円/月</span></div></label>
-      <label class="f">その後の生活費（二人の時の何割か）<div class="row"><input type="number" inputmode="numeric" id="singleRate"><span class="unit">%</span></div></label>
+      <label class="f">一人で暮らすことになる人<div class="row"><select id="singleWho"><option value="self">ご本人</option><option value="sp">配偶者</option></select></div></label>
+      <label class="f">その時期（ご本人の年齢で）<div class="row"><input type="number" inputmode="numeric" id="singleAge"><span class="unit">歳</span></div></label>
+      <label class="f">その後の年金（一人分の合計）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="singlePen"><span class="unit">万円/月</span></div></label>
+      <label class="f">その後の生活費（二人の時の合計の何割か）<div class="row"><input type="number" inputmode="numeric" id="singleRate"><span class="unit">%</span></div></label>
+      <label class="f">もう一方の貯蓄から移す割合<div class="row"><input type="number" inputmode="numeric" id="singleMove"><span class="unit">%</span></div></label>
     </div>
     <p class="hint">遺族年金などで受け取る額は人によって大きく違います。年金事務所やねんきん定期便で確かめた額を入れてください。</p>
   </details>
 
   <details class="card" open>
     <summary><h2>6. 大きな出費・臨時収入</h2></summary>
-    <div class="evh"><span>本人年齢</span><span>内容</span><span>金額(万円)</span><span>種類</span><span></span></div>
+    <div class="evh"><span>本人年齢</span><span>内容</span><span>金額(万円)</span><span>種類・だれ</span><span></span></div>
     <div id="events"></div>
     <div class="btns">
       <button class="b sm" id="addEv">＋ 行を追加</button>
@@ -320,6 +344,7 @@ footer a{color:var(--ai)}
 
   <section class="card">
     <h2>年ごとの表</h2>
+    <div class="toggle tview noprint" id="tblView"><button data-v="all" class="on">二人の合計</button><button data-v="0">ご本人</button><button data-v="1">配偶者</button></div>
     <div class="tbl"><table id="tbl"></table></div>
   </section>
 
@@ -330,7 +355,7 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v7
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v8
 </footer>
 <div class="toast" id="toast"></div>
 <div class="pdf-ov noprint" id="pdfOv"><div class="pdf-box">
@@ -348,12 +373,20 @@ footer a{color:var(--ai)}
 'use strict';
 const KEY='nenkin-sim:current', SKEY='nenkin-sim:scenarios', FKEY='nenkin-sim:fs';
 const DEF={
-  birth:'',spBirth:'',otherEnd:'',age:68,endAge:100,hasSpouse:true,spAge:65,
-  pen:16,spPen:6,spPenStart:65,other:0,otherUntil:70,
-  living:25,yearly:30,savings:2000,ret:0.5,infl:1.5,penUp:0.8,
-  useSingle:false,singleAge:88,singlePen:14,singleRate:70,
+  birth:'',spBirth:'',otherEnd:'',spOtherEnd:'',age:68,endAge:100,hasSpouse:true,spAge:65,
+  pen:16,spPen:6,spPenStart:65,other:0,otherUntil:70,spOther:0,spOtherUntil:70,
+  living:15,yearly:20,spLiving:10,spYearly:10,savings:1500,spSavings:500,ret:0.5,infl:1.5,penUp:0.8,
+  useSingle:false,singleWho:'self',singleAge:88,singlePen:14,singleRate:70,singleMove:100,
   events:[],livingBands:[]
 };
+const NM=['本人','配偶者'];
+// v7以前のデータ：生活費・貯蓄は世帯の合計として本人の欄に入っているので、配偶者分は0から始める
+function migrate(o){
+  if(o && Object.keys(o).length && !('spLiving' in o)){
+    Object.assign(o,{spLiving:0,spYearly:0,spSavings:0,spOther:0,spOtherUntil:70,spOtherEnd:'',singleWho:'self',singleMove:100,_migrated:true});
+  }
+  return o;
+}
 const PRESET=[
   {age:72,name:'車の買い替え',amt:250,type:'out'},
   {age:75,name:'家の修繕',amt:150,type:'out'},
@@ -364,13 +397,16 @@ const store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const NUMF=['age','endAge','spAge','pen','spPen','spPenStart','other','otherUntil','living','yearly','savings','ret','infl','penUp','singleAge','singlePen','singleRate'];
+const NUMF=['age','endAge','spAge','pen','spPen','spPenStart','other','otherUntil','spOther','spOtherUntil','living','yearly','spLiving','spYearly','savings','spSavings','ret','infl','penUp','singleAge','singlePen','singleRate','singleMove'];
 const BOOLF=['hasSpouse','useSingle'];
-const STRF=['birth','spBirth','otherEnd'];
-let state=Object.assign({},DEF,store.get(KEY,{}));
+const STRF=['birth','spBirth','otherEnd','spOtherEnd'];
+const SELF=['singleWho'];
+const _stored=migrate(store.get(KEY,{}));
+let state=Object.assign({},DEF,_stored);
+const wasMigrated=!!state._migrated; delete state._migrated;
 function normState(){state.events=Array.isArray(state.events)?state.events.map(e=>({...e})):[];state.livingBands=Array.isArray(state.livingBands)?state.livingBands.map(x=>({...x})):[];}
 normState();
-let valMode='nominal', lastRows=[];
+let valMode='nominal', lastRows=[], tblView='all';
 
 /* ---------- 文字サイズ ---------- */
 function setFs(px){document.documentElement.style.setProperty('--fs',px+'px');store.set(FKEY,px)}
@@ -381,7 +417,9 @@ document.querySelectorAll('.fsbtn button').forEach(b=>b.onclick=()=>setFs(+b.dat
 function toForm(){
   NUMF.forEach(k=>$(k).value=state[k]);
   BOOLF.forEach(k=>$(k).checked=!!state[k]);
+  if(!state.hasSpouse && tblView!=='all') tblView='all';
   STRF.forEach(k=>$(k).value=state[k]||'');
+  SELF.forEach(k=>$(k).value=state[k]);
   normState(); renderEvents(); renderBands(); vis();
 }
 function num(v,d=0){const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:d}
@@ -389,6 +427,7 @@ function fromForm(){
   NUMF.forEach(k=>state[k]=num($(k).value,0));
   BOOLF.forEach(k=>state[k]=$(k).checked);
   STRF.forEach(k=>state[k]=/^\d{4}-\d{2}$/.test($(k).value)?$(k).value:'');
+  SELF.forEach(k=>state[k]=$(k).value);
   // 生年月があれば今の年齢を自動で決める
   const a=ageFromBirth(state.birth); if(a!==null){state.age=a; $('age').value=a;}
   const b=ageFromBirth(state.spBirth); if(b!==null){state.spAge=b; $('spAge').value=b;}
@@ -400,8 +439,10 @@ function ageFromBirth(ym){
 }
 function vis(){
   $('spouseBox').style.display=state.hasSpouse?'':'none';
-  $('spPenBox').style.display=state.hasSpouse?'':'none';
-  $('spPenStart').closest('label').style.display=state.hasSpouse?'':'none';
+  ['spIncBox','spExpBox','spSavBox'].forEach(id=>$(id).style.display=state.hasSpouse?'':'none');
+  $('useSingle').closest('details').style.display=state.hasSpouse?'':'none';
+  $('tblView').style.display=state.hasSpouse?'':'none';
+  $('spOtherUntilBox').style.opacity=state.spOtherEnd?'.45':''; $('spOtherUntil').readOnly=!!state.spOtherEnd;
   $('singleBox').style.display=state.useSingle?'':'none';
   $('otherUntilBox').style.opacity=state.otherEnd?'.45':''; $('otherUntil').readOnly=!!state.otherEnd;
   $('age').readOnly=!!state.birth; $('spAge').readOnly=!!state.spBirth;
@@ -411,38 +452,39 @@ function vis(){
 function renderBands(){
   const box=$('bands'); box.innerHTML='';
   state.livingBands.forEach((b,i)=>{
+    const who=b.who||'self';
     const d=document.createElement('div'); d.className='bd';
-    d.innerHTML=`<input type="number" inputmode="numeric" value="${b.from}" data-k="from" aria-label="何歳から">
+    d.innerHTML=`<select data-k="who" aria-label="だれ"><option value="self"${who==='self'?' selected':''}>本人</option>${state.hasSpouse?`<option value="sp"${who==='sp'?' selected':''}>配偶者</option>`:''}</select>
+      <input type="number" inputmode="numeric" value="${b.from}" data-k="from" aria-label="何歳から">
       <span class="t">〜</span>
       <input type="number" inputmode="numeric" value="${b.to}" data-k="to" aria-label="何歳まで">
       <input type="number" inputmode="decimal" step="0.1" value="${b.amt}" data-k="amt" aria-label="生活費（万円/月）">
       <button class="x" aria-label="削除">×</button>`;
-    d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{b[el.dataset.k]=num(el.value,0);update()}));
+    d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const k=el.dataset.k; b[k]=k==='who'?el.value:num(el.value,0);update()}));
     d.querySelector('.x').onclick=()=>{state.livingBands.splice(i,1);renderBands();update()};
     box.appendChild(d);
   });
 }
-function livingAt(s,age){
-  let v=s.living;
-  (s.livingBands||[]).forEach(b=>{ if(age>=+b.from && age<=+b.to) v=+b.amt; });
+// who: 'self' | 'sp'。年齢はその人自身の年齢
+function livingAt(s,who,age){
+  let v=who==='sp'? s.spLiving : s.living;
+  (s.livingBands||[]).forEach(b=>{ if((b.who||'self')===who && age>=+b.from && age<=+b.to) v=+b.amt; });
   return v;
 }
 $('addBand').onclick=()=>{
   fromForm();
-  const last=state.livingBands[state.livingBands.length-1];
+  const last=state.livingBands.filter(b=>(b.who||'self')==='self').pop();
   const from=last?(+last.to+1):Math.max(state.age,Math.ceil((state.age+1)/10)*10);
-  state.livingBands.push({from,to:from+9,amt:Math.round(state.living*0.9*10)/10});
+  state.livingBands.push({who:'self',from,to:from+9,amt:Math.round(state.living*0.9*10)/10});
   renderBands();update();
 };
 $('presetBand').onclick=()=>{
   fromForm();
   if(state.livingBands.length && !confirm('今の「年代ごとの生活費」を置き換えます。よろしいですか？'))return;
-  const bands=[]; let from=state.age, k=0;
-  while(from<=state.endAge){
-    const to=Math.min(state.endAge,Math.floor(from/10)*10+9);
-    bands.push({from,to,amt:Math.round(state.living*Math.max(0.6,1-0.1*k)*10)/10});
-    from=to+1; k++;
-  }
+  const bands=[];
+  const mk=(who,age,base,endAge)=>{ let from=age,k=0; while(from<=endAge){ const to=Math.min(endAge,Math.floor(from/10)*10+9); bands.push({who,from,to,amt:Math.round(base*Math.max(0.6,1-0.1*k)*10)/10}); from=to+1; k++; } };
+  mk('self',state.age,state.living,state.endAge);
+  if(state.hasSpouse) mk('sp',state.spAge,state.spLiving,state.spAge+(state.endAge-state.age));
   state.livingBands=bands; renderBands(); update();
   toast('10年ごとに1割ずつ減らす例を入れました。金額は自由に直せます');
 };
@@ -455,10 +497,10 @@ function renderEvents(){
     d.innerHTML=`<input type="number" inputmode="numeric" value="${e.age}" data-k="age">
       <input type="text" value="${esc(e.name)}" data-k="name" placeholder="内容">
       <input type="number" inputmode="decimal" value="${e.amt}" data-k="amt">
-      <select data-k="type"><option value="out"${e.type==='out'?' selected':''}>出費</option><option value="in"${e.type==='in'?' selected':''}>収入</option></select>
+      <select data-k="tw">${[['out','self','出費・本人'],['out','sp','出費・配偶者'],['in','self','収入・本人'],['in','sp','収入・配偶者']].filter(o=>state.hasSpouse||o[1]==='self').map(([t,w,l])=>`<option value="${t}|${w}"${e.type===t&&(e.who||'self')===w?' selected':''}>${state.hasSpouse?l:l.split('・')[0]}</option>`).join('')}</select>
       <button class="x" aria-label="削除">×</button>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
-      const k=el.dataset.k; e[k]=(k==='name'||k==='type')?el.value:num(el.value,0); update();
+      const k=el.dataset.k; if(k==='tw'){const [t,w]=el.value.split('|'); e.type=t; e.who=w;} else e[k]=(k==='name')?el.value:num(el.value,0); update();
     }));
     d.querySelector('.x').onclick=()=>{state.events.splice(i,1);renderEvents();update()};
     box.appendChild(d);
@@ -469,63 +511,90 @@ $('addEv').onclick=()=>{state.events.push({age:Math.max(state.age+1,70),name:'',
 $('addPreset').onclick=()=>{PRESET.forEach(p=>{if(p.age>state.age)state.events.push({...p})});state.events.sort((a,b)=>a.age-b.age);renderEvents();update()};
 
 /* ---------- 計算 ---------- */
-// 月単位で計算し、西暦の1年ごとに集計する。
-// 年齢は誕生月で1つ上がる。生年月が空欄なら「今月が誕生月」とみなす（従来の1年単位とほぼ同じ）。
+// 月単位で計算し、西暦の1年ごとに集計する。本人と配偶者の貯蓄・収入・支出は別々に計算する。
+// 年齢は誕生月で1つ上がる。生年月が空欄なら「今月が誕生月」とみなす。
+// 片方の貯蓄が足りなくなっても、もう片方からは補わない（それぞれマイナスになる）。
 function simulate(s){
   const now=new Date(), Y0=now.getFullYear(), M0=now.getMonth()+1, T0=Y0*12+M0;
+  const isYM=v=>/^\d{4}-\d{2}$/.test(v||'');
   const bd=ym=>{const [y,m]=ym.split('-').map(Number);return y*12+m};
-  const B =/^\d{4}-\d{2}$/.test(s.birth||'')  ? bd(s.birth)   : T0-s.age*12;
-  const SB=/^\d{4}-\d{2}$/.test(s.spBirth||'')? bd(s.spBirth) : T0-s.spAge*12;
+  const sp=!!s.hasSpouse;
+  const B =isYM(s.birth)  ? bd(s.birth)   : T0-s.age*12;
+  const SB=isYM(s.spBirth)? bd(s.spBirth) : T0-s.spAge*12;
   const bY=Math.floor((B-1)/12), sbY=Math.floor((SB-1)/12);
-  const OE=/^\d{4}-\d{2}$/.test(s.otherEnd||'')? bd(s.otherEnd) : null;
+  const OE=isYM(s.otherEnd)? bd(s.otherEnd):null, SOE=isYM(s.spOtherEnd)? bd(s.spOtherEnd):null;
   const rm=Math.pow(1+s.ret/100,1/12)-1, inf=s.infl/100, pu=s.penUp/100;
-  const lastT=(bY+s.endAge)*12+12; // endAge歳になる年の12月まで
-  const rows=[]; let bal=s.savings*1, depleted=null, depT=null, row=null, firstMonth=null;
-  let prevFlags=null;
-  // 大きな出費・臨時収入はその年齢の誕生月に計上（今の年齢で誕生月が過ぎていれば今月）
-  const evs=(s.events||[]).map(e=>{const et=B+(+e.age)*12; return {e,et: et>=T0? et : (Math.floor((T0-B)/12)===+e.age? T0 : null)};}).filter(x=>x.et!==null);
+  const lastT=(bY+s.endAge)*12+12; // 本人がendAge歳になる年の12月まで
+  const useSingle=sp && s.useSingle, surv=s.singleWho==='sp'?1:0, gone=1-surv;
+  const bal=[+s.savings||0, sp?(+s.spSavings||0):0];
+  const dep=[null,null];
+  const rows=[]; let row=null, prevFlags=null, firstMonth=null, moved=false;
+  // 大きな出費・臨時収入は本人のその年齢の誕生月に計上（今の年齢で誕生月が過ぎていれば今月）
+  const evs=(s.events||[]).map(e=>{const et=B+(+e.age)*12; return {e,who:(sp&&e.who==='sp')?1:0,et: et>=T0? et : (Math.floor((T0-B)/12)===+e.age? T0 : null)};}).filter(x=>x.et!==null);
+  const blank=()=>({pension:0,other:0,income:0,expense:0,interest:0,net:0,bal:0});
   for(let T=T0; T<=lastT && T<T0+12*80; T++){
     const Y=Math.floor((T-1)/12), M=T-Y*12, t=T-T0;
-    const am=T-B, ag=Math.floor(am/12);          // 本人の年齢（月単位）
-    const sam=T-SB, sag=Math.floor(sam/12);      // 配偶者
+    const am=T-B, ag=Math.floor(am/12), sam=T-SB, sag=Math.floor(sam/12);
     const fi=Math.pow(1+inf,t/12), fp=Math.pow(1+pu,t/12);
-    const single=s.useSingle && ag>=s.singleAge;
-    const spPenOn=s.hasSpouse && sam>=s.spPenStart*12+1;   // 到達月の翌月から
-    const pension=(single? s.singlePen : s.pen + (spPenOn? s.spPen:0))*fp;
-    const otherOn=s.other>0 && (OE? T<=OE : ag<=s.otherUntil); // 終わる年月があればその月まで、なければ次の年齢の誕生月の前月まで
-    const other=otherOn? s.other:0;
-    const livingM=livingAt(s,ag);
-    const living=livingM*fi*(single? s.singleRate/100:1);
-    const yearly=s.yearly/12*fi;
-    let evIn=0, evOut=0; const evNames=[];
-    evs.forEach(({e,et})=>{ if(et===T){
-      const a=e.amt*fi; if(e.type==='in')evIn+=a; else evOut+=a; evNames.push(e.name||(e.type==='in'?'臨時収入':'出費'));
+    const single=useSingle && ag>=s.singleAge;
+    const notesNow=[];
+    if(single && !moved){
+      const amt=Math.max(0,bal[gone])*Math.min(100,Math.max(0,s.singleMove))/100;
+      bal[surv]+=amt; bal[gone]=0; moved=true;
+      notesNow.push(`${M}月から${NM[surv]}一人の世帯（${NM[gone]}の貯蓄から${Math.round(amt).toLocaleString('ja-JP')}万円を移す）`);
+    }
+    const alive=[!(single&&gone===0), sp && !(single&&gone===1)];
+    const pen=[0,0], oth=[0,0], liv=[0,0], yr=[0,0], eIn=[0,0], eOut=[0,0];
+    const spPenOn=sp && sam>=s.spPenStart*12+1;            // 到達月の翌月から
+    if(single){ pen[surv]=s.singlePen*fp; }
+    else { pen[0]=s.pen*fp; if(spPenOn) pen[1]=s.spPen*fp; }
+    const oOn=[alive[0] && s.other>0 && (OE? T<=OE : ag<=s.otherUntil),
+               alive[1] && s.spOther>0 && (SOE? T<=SOE : sag<=s.spOtherUntil)];
+    if(oOn[0]) oth[0]=s.other; if(oOn[1]) oth[1]=s.spOther;
+    const lv=[livingAt(s,'self',ag), sp? livingAt(s,'sp',sag):0];
+    if(single){ liv[surv]=(lv[0]+lv[1])*s.singleRate/100*fi; yr[surv]=(s.yearly+(sp?s.spYearly:0))/12*fi; }
+    else { liv[0]=lv[0]*fi; liv[1]=lv[1]*fi; yr[0]=s.yearly/12*fi; yr[1]=sp? s.spYearly/12*fi:0; }
+    const evNames=[];
+    evs.forEach(({e,who,et})=>{ if(et===T){
+      const k=(single&&who===gone)? surv : who, a=e.amt*fi;
+      if(e.type==='in') eIn[k]+=a; else eOut[k]+=a;
+      evNames.push((e.name||(e.type==='in'?'臨時収入':'出費'))+(sp?`（${NM[k]}）`:''));
     }});
     if(!row || row.year!==Y){
       if(row) rows.push(row);
-      row={i:rows.length,year:Y,age:Y-bY,spAge:Y-sbY,months:0,startM:M,pension:0,other:0,income:0,expense:0,interest:0,net:0,bal:0,fi:1,livingM,single:false,ev:[],notes:[]};
+      row={i:rows.length,year:Y,age:Y-bY,spAge:Y-sbY,months:0,single:false,ev:[],notes:[],fi:1,P:[blank(),blank()],pension:0,other:0,income:0,expense:0,interest:0,net:0,bal:0};
       if(rows.length===0 && M>1) row.notes.push(`${M}月から`);
     }
-    const interest=bal>0? bal*rm:0;
-    const income=pension+other+evIn, expense=living+yearly+evOut;
-    bal+=interest+income-expense;
-    if(t===0) firstMonth={inc:pension+other, out:living+yearly};
+    const mon=[];
+    for(let k=0;k<2;k++){
+      const interest=bal[k]>0? bal[k]*rm:0;
+      const income=pen[k]+oth[k]+eIn[k], expense=liv[k]+yr[k]+eOut[k];
+      bal[k]+=interest+income-expense;
+      const P=row.P[k]; P.pension+=pen[k]; P.other+=oth[k]+eIn[k]; P.income+=income; P.expense+=expense; P.interest+=interest;
+      P.net=P.income+P.interest-P.expense; P.bal=bal[k];
+      mon.push({inc:pen[k]+oth[k], out:liv[k]+yr[k]});
+      if(!dep[k] && (k===0||sp) && bal[k]<-1e-9){ dep[k]={who:k,y:Y,m:M,T,age:k?sag:ag,am:k?sam:am,rowAge:Y-bY}; }
+    }
+    if(t===0) firstMonth=mon;
     // メモ（変わり目）
-    const flags={single,spPenOn,otherOn,livingM};
+    const flags={spPenOn,o0:oOn[0],o1:oOn[1],lv0:lv[0],lv1:lv[1]};
     if(prevFlags){
-      if(flags.single&&!prevFlags.single) row.notes.push(`${M}月から一人の世帯`);
-      if(flags.spPenOn&&!prevFlags.spPenOn) row.notes.push(`${M}月から配偶者の年金`);
-      if(!flags.otherOn&&prevFlags.otherOn) row.notes.push(`${M}月からその他収入なし`);
-      if(flags.livingM!==prevFlags.livingM) row.notes.push(`${M}月から生活費${livingM}万円/月`);
+      const who=k=>sp?NM[k]+'の':'';
+      if(flags.spPenOn&&!prevFlags.spPenOn&&!single) notesNow.push(`${M}月から配偶者の年金`);
+      if(!flags.o0&&prevFlags.o0) notesNow.push(`${M}月から${who(0)}その他収入なし`);
+      if(!flags.o1&&prevFlags.o1) notesNow.push(`${M}月から配偶者のその他収入なし`);
+      if(!single && flags.lv0!==prevFlags.lv0) notesNow.push(`${M}月から${who(0)}生活費${lv[0]}万円/月`);
+      if(!single && sp && flags.lv1!==prevFlags.lv1) notesNow.push(`${M}月から配偶者の生活費${lv[1]}万円/月`);
     }
     prevFlags=flags;
+    notesNow.forEach(n=>row.notes.push(n));
     evNames.forEach(n=>{row.ev.push(n); row.notes.push(n);});
-    row.months++; row.pension+=pension; row.other+=other; row.income+=income; row.expense+=expense; row.interest+=interest;
-    row.net=row.income+row.interest-row.expense; row.bal=bal; row.fi=fi; row.livingM=livingM; row.single=row.single||single;
-    if(depleted===null && bal<0){ depleted=Y-bY; depT={y:Y,m:M,age:ag,am}; }
+    row.months++; row.fi=fi; row.single=row.single||single;
+    ['pension','other','income','expense','interest','net','bal'].forEach(f=>row[f]=row.P[0][f]+row.P[1][f]);
   }
   if(row) rows.push(row);
-  return {rows,depleted,depT,final:bal,firstMonth};
+  const ds=dep.filter(Boolean).sort((a,b)=>a.T-b.T), firstDep=ds[0]||null;
+  return {rows,dep,firstDep,depleted:firstDep?firstDep.rowAge:null,depT:firstDep,final:bal[0]+bal[1],finalP:bal.slice(),firstMonth};
 }
 
 /* ---------- 表示 ---------- */
@@ -540,42 +609,70 @@ function update(){
 }
 
 function renderHero(res){
-  const s=state, st=$('stamp'), big=$('heroBig');
+  const s=state, st=$('stamp'), big=$('heroBig'), sp=s.hasSpouse;
   const first=res.rows[0];
   if(!first){ $('heroMsg').textContent='年齢と計算期間を確かめてください。'; big.textContent=''; return; }
-  if(res.depleted!==null){
+  const nowT=new Date().getFullYear()*12+new Date().getMonth()+1;
+  const ageTxt=d=>`${d.age}歳${d.am%12?(d.am%12)+'か月':''}`;
+  const fd=res.firstDep;
+  if(fd){
     st.className='stamp'; st.innerHTML='要<br>見直し';
-    $('heroMsg').textContent='このままだと、貯蓄がなくなるのは';
-    big.className='big neg'; big.textContent=`${res.depT.age}歳${res.depT.am%12?(res.depT.am%12)+'か月':''}ごろ`;
-    $('heroSub').textContent=`${res.depT.y}年${res.depT.m}月ごろ、今から約${Math.round((res.depT.y*12+res.depT.m-(new Date().getFullYear()*12+new Date().getMonth()+1))/12)}年後です。`;
+    $('heroMsg').textContent=sp?`このままだと、${NM[fd.who]}の貯蓄がなくなるのは`:'このままだと、貯蓄がなくなるのは';
+    big.className='big neg'; big.textContent=`${ageTxt(fd)}ごろ`;
+    let sub=`${fd.y}年${fd.m}月ごろ、今から約${Math.round((fd.T-nowT)/12)}年後です。`;
+    if(sp){ const o=1-fd.who, od=res.dep[o];
+      const goneO=s.useSingle && (s.singleWho==='sp'?0:1)===o;
+      sub+= od? `${NM[o]}も${ageTxt(od)}ごろ（${od.y}年${od.m}月）に足りなくなります。`
+        : goneO? `${NM[o]}の貯蓄は、${o===0?'':'本人が'}${s.singleAge}歳の時に${s.singleMove}%を${NM[1-o]}へ移す計算です。`
+        : `${NM[o]}の貯蓄は最後まで持ちます（残り${man(res.finalP[o])}）。`; }
+    $('heroSub').textContent=sub;
   }else{
     const last=res.rows[res.rows.length-1];
     st.className='stamp ok'; st.innerHTML=s.endAge+'歳<br>まで<br>安心';
-    $('heroMsg').textContent=s.endAge+'歳の年の終わりに残る貯蓄は';
+    $('heroMsg').textContent=s.endAge+'歳の年の終わりに残る貯蓄は'+(sp?'（二人の合計）':'');
     big.className='big'; big.textContent=man(res.final);
-    $('heroSub').textContent=`今のお金の価値に直すと約${man(res.final/last.fi)}です。`;
+    $('heroSub').textContent=(sp?`本人 ${man(res.finalP[0])}・配偶者 ${man(res.finalP[1])}。`:'')+`今のお金の価値に直すと${sp?'合計':''}約${man(res.final/last.fi)}です。`;
   }
-  const mIn=res.firstMonth.inc, mOut=res.firstMonth.out;
-  const mNet=mIn-mOut;
+  const fm=res.firstMonth;
   let minBal=Infinity,minAge=null; res.rows.forEach(r=>{if(r.bal<minBal){minBal=r.bal;minAge=r.age}});
-  $('kpis').innerHTML=[
-    ['今の月の収入',man1(mIn),''],
-    ['今の月の支出（年一回の分を含む）',man1(mOut),''],
-    ['月の差し引き',(mNet>=0?'＋':'')+man1(mNet),mNet>=0?'pos':'neg'],
+  const sg=v=>(v>=0?'＋':'')+man1(v);
+  const items= sp ? [
+    [`本人の月の収支（収入${fm[0].inc.toFixed(1)}・支出${fm[0].out.toFixed(1)}）`,sg(fm[0].inc-fm[0].out),fm[0].inc-fm[0].out>=0?'pos':'neg'],
+    [`配偶者の月の収支（収入${fm[1].inc.toFixed(1)}・支出${fm[1].out.toFixed(1)}）`,sg(fm[1].inc-fm[1].out),fm[1].inc-fm[1].out>=0?'pos':'neg'],
+    ['二人の月の差し引き',sg(fm[0].inc+fm[1].inc-fm[0].out-fm[1].out),(fm[0].inc+fm[1].inc-fm[0].out-fm[1].out)>=0?'pos':'neg'],
+    ['貯蓄がいちばん少ない時（合計）',`${minAge}歳 ${man(minBal)}`,minBal<0?'neg':'']
+  ] : [
+    ['今の月の収入',man1(fm[0].inc),''],
+    ['今の月の支出（年一回の分を含む）',man1(fm[0].out),''],
+    ['月の差し引き',sg(fm[0].inc-fm[0].out),fm[0].inc-fm[0].out>=0?'pos':'neg'],
     ['貯蓄がいちばん少ない時',`${minAge}歳 ${man(minBal)}`,minBal<0?'neg':'']
-  ].map(([k,v,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+  ];
+  $('kpis').innerHTML=items.map(([k,v,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
 }
 
 function niceStep(range){
   const raw=range/4, p=Math.pow(10,Math.floor(Math.log10(raw||1))), m=raw/p;
   return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;
 }
+const C_SELF='#3A6EA8', C_SP='#B7791F', C_TOT='#6B6B6B';
+// 一人の世帯になった後の、もう一方の線は描かない（移した年の点までは描く）
+function goneAt(rows,i,k){
+  if(!(state.hasSpouse&&state.useSingle)) return false;
+  const gone=state.singleWho==='sp'?0:1; if(k!==gone) return false;
+  return i>0 && rows[i-1].single;
+}
 function renderChart(res){
   const svg=$('chart'), rows=res.rows; if(!rows.length){svg.innerHTML='';return}
-  const W=Math.max(300,Math.round(svg.clientWidth||640)),H=W<500?250:300,L=W<500?62:66,R=14,T=18,B=34, pw=W-L-R, ph=H-T-B;
+  const sp=state.hasSpouse;
+  const W=Math.max(300,Math.round(svg.clientWidth||640)),H=W<500?260:310,L=W<500?62:66,R=14,T=sp?34:18,B=34, pw=W-L-R, ph=H-T-B;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const vals=rows.map(r=>val(r,r.bal)); const startV=state.savings;
-  let max=Math.max(startV,...vals,0), min=Math.min(0,...vals);
+  const series= sp ? [
+    {name:'本人',color:C_SELF,vals:rows.map((r,i)=>goneAt(rows,i,0)?null:val(r,r.P[0].bal)),start:+state.savings||0},
+    {name:'配偶者',color:C_SP,vals:rows.map((r,i)=>goneAt(rows,i,1)?null:val(r,r.P[1].bal)),start:+state.spSavings||0},
+    {name:'合計',color:C_TOT,dash:true,vals:rows.map(r=>val(r,r.bal)),start:(+state.savings||0)+(+state.spSavings||0)}
+  ] : [{name:'貯蓄',color:'#2C5077',vals:rows.map(r=>val(r,r.bal)),start:+state.savings||0,area:true}];
+  const all=series.flatMap(x=>x.vals.filter(v=>v!==null).concat([x.start]));
+  let max=Math.max(...all,0), min=Math.min(0,...all);
   if(max===min)max=min+100;
   const step=niceStep(max-min); max=Math.ceil(max/step)*step; min=Math.floor(min/step)*step;
   const n=rows.length;
@@ -590,47 +687,53 @@ function renderChart(res){
   rows.forEach((r,i)=>{ if(r.age%tickEvery===0||(i===0&&(tickEvery-r.age%tickEvery)>=Math.ceil(tickEvery/2))){
     g+=`<text x="${x(i).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#6B6B6B">${r.age}歳</text>`;
   }});
-  // area & line (positive in indigo, negative part in vermillion area)
-  const pts=vals.map((v,i)=>[x(i),y(v)]);
-  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const y0=y(0);
-  const area=`M${pts[0][0].toFixed(1)} ${y0.toFixed(1)} `+pts.map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+` L${pts[n-1][0].toFixed(1)} ${y0.toFixed(1)} Z`;
   g+=`<defs><clipPath id="cpPos"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="cpNeg"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath></defs>`;
-  g+=`<path d="${area}" fill="#2C5077" fill-opacity=".12" clip-path="url(#cpPos)"/>`;
-  g+=`<path d="${area}" fill="#C9472E" fill-opacity=".14" clip-path="url(#cpNeg)"/>`;
-  g+=`<path d="${line}" fill="none" stroke="#2C5077" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  // event markers
-  rows.forEach((r,i)=>{ if(r.ev.length){ g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="4" fill="#fff" stroke="#2C5077" stroke-width="2"/>`; }});
-  // depletion
-  if(res.depleted!==null){
-    const i=rows.findIndex(r=>r.age===res.depleted);
-    const xx=x(i);
-    g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T+ph}" stroke="#C9472E" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    g+=`<circle cx="${xx}" cy="${y0}" r="6" fill="#C9472E" stroke="#fff" stroke-width="2"/>`;
-    const anchor=xx>W-110?'end':'start', dx=anchor==='end'?-8:8;
-    g+=`<text x="${xx+dx}" y="${T+14}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#2B2B2B">${res.depT.age}歳で不足</text>`;
-  }
+  series.forEach(se=>{
+    const pts=se.vals.map((v,i)=>v===null?null:[x(i),y(v)]);
+    let line='', pen=false; pts.forEach(p=>{ if(!p){pen=false;return;} line+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '; pen=true; });
+    if(se.area){
+      const area=`M${pts[0][0].toFixed(1)} ${y0.toFixed(1)} `+pts.map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+` L${pts[n-1][0].toFixed(1)} ${y0.toFixed(1)} Z`;
+      g+=`<path d="${area}" fill="#2C5077" fill-opacity=".12" clip-path="url(#cpPos)"/><path d="${area}" fill="#C9472E" fill-opacity=".14" clip-path="url(#cpNeg)"/>`;
+    }
+    g+=`<path d="${line}" fill="none" stroke="${se.color}" stroke-width="${se.dash?1.6:2}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  // 凡例（2人のとき）
+  if(sp){ let lx=L; series.forEach(se=>{ g+=`<line x1="${lx}" x2="${lx+22}" y1="14" y2="14" stroke="${se.color}" stroke-width="2.5" ${se.dash?'stroke-dasharray="5 4"':''}/><text x="${lx+28}" y="18" font-size="12" fill="#2B2B2B">${se.name}</text>`; lx+=28+se.name.length*13+18; }); }
+  // 大きな出費の印（合計の線の上）
+  const tv=series[series.length-1].vals;
+  rows.forEach((r,i)=>{ if(r.ev.length){ g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(tv[i]).toFixed(1)}" r="4" fill="#fff" stroke="${sp?C_TOT:'#2C5077'}" stroke-width="2"/>`; }});
+  // 不足する時期
+  (sp?res.dep:[res.dep[0]]).forEach(d=>{ if(!d) return;
+    const i=rows.findIndex(r=>r.year===d.y); if(i<0) return;
+    const xx=x(i), col=sp?(d.who?C_SP:C_SELF):'#C9472E';
+    g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T+ph}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    g+=`<circle cx="${xx}" cy="${y0}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    const anchor=xx>W-130?'end':'start', dx=anchor==='end'?-8:8, ly=T+14+(sp&&d.who?16:0);
+    g+=`<text x="${xx+dx}" y="${ly}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#2B2B2B">${sp?NM[d.who]+' ':''}${d.age}歳で不足</text>`;
+  });
   g+=`<line id="cross" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="#2B2B2B" stroke-opacity=".35" stroke-width="1" visibility="hidden"/>`;
-  g+=`<circle id="crossDot" r="5" fill="#2C5077" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
   g+=`<rect id="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="rgba(255,255,255,0)"/>`;
   svg.innerHTML=g;
-  $('chartNote').textContent=(valMode==='real'?'「今のお金の価値」は物価の上がり方で割り戻した金額です。':'')+'白い丸は大きな出費・臨時収入のある年。グラフを指でなぞると数字が出ます。';
+  $('chartNote').textContent=(valMode==='real'?'「今のお金の価値」は物価の上がり方で割り戻した金額です。':'')+(sp?'本人・配偶者の貯蓄は別々に計算しています（点線は二人の合計）。':'')+'白い丸は大きな出費・臨時収入のある年。グラフを指でなぞると数字が出ます。';
 
-  const tip=$('tip'), cross=svg.querySelector('#cross'), dot=svg.querySelector('#crossDot');
+  const tip=$('tip'), cross=svg.querySelector('#cross');
   function show(ev){
     const rect=svg.getBoundingClientRect(); const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
     const sx=(cx-rect.left)/rect.width*W;
     let i=Math.round((sx-L)/pw*(n-1)); i=Math.max(0,Math.min(n-1,i));
-    const r=rows[i], xx=x(i), yy=y(vals[i]);
+    const r=rows[i], xx=x(i);
     cross.setAttribute('x1',xx);cross.setAttribute('x2',xx);cross.setAttribute('visibility','visible');
-    dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);dot.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${r.age}歳</b>（${r.year}年）<br>年末の貯蓄 ${man(val(r,r.bal))}<br>この年の収支 ${r.net>=0?'＋':''}${man(val(r,r.net))}${r.ev.length?'<br>'+esc(r.ev.join('・')):''}`;
+    const lines= sp
+      ? `本人 ${man(val(r,r.P[0].bal))}（収支${r.P[0].net>=0?'＋':''}${man(val(r,r.P[0].net))}）<br>配偶者 ${man(val(r,r.P[1].bal))}（収支${r.P[1].net>=0?'＋':''}${man(val(r,r.P[1].net))}）<br>合計 ${man(val(r,r.bal))}`
+      : `年末の貯蓄 ${man(val(r,r.bal))}<br>この年の収支 ${r.net>=0?'＋':''}${man(val(r,r.net))}`;
+    tip.innerHTML=`<b>${r.age}歳</b>（${r.year}年）<br>${lines}${r.ev.length?'<br>'+esc(r.ev.join('・')):''}`;
     tip.style.display='block';
     const px=xx/W*rect.width, tw=tip.offsetWidth;
     tip.style.left=Math.max(0,Math.min(rect.width-tw,px-tw/2))+'px';
-    tip.style.top=Math.max(0,yy/H*rect.height-tip.offsetHeight-12)+'px';
+    tip.style.top='0px';
   }
-  function hide(){tip.style.display='none';cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')}
+  function hide(){tip.style.display='none';cross.setAttribute('visibility','hidden')}
   const hit=svg.querySelector('#hit');
   hit.addEventListener('mousemove',show); hit.addEventListener('mouseleave',hide);
   hit.addEventListener('touchstart',show,{passive:true}); hit.addEventListener('touchmove',show,{passive:true});
@@ -642,20 +745,26 @@ function fmtAxis(v){
 }
 
 function renderTable(res){
-  const h=`<thead><tr><th>本人</th><th>西暦</th>${state.hasSpouse?'<th>配偶者</th>':''}<th>年金</th><th>その他収入</th><th>支出</th><th>運用益</th><th>収支</th><th>年末の貯蓄</th><th>メモ</th></tr></thead>`;
+  const sp=state.hasSpouse, v=sp?tblView:'all';
+  const pick=r=>v==='all'?r:r.P[+v];
+  const extra=sp&&v==='all';
+  const h=`<thead><tr><th>本人</th><th>西暦</th>${sp?'<th>配偶者</th>':''}<th>年金</th><th>その他収入</th><th>支出</th><th>運用益</th><th>収支</th><th>年末の貯蓄</th>${extra?'<th>うち本人</th><th>うち配偶者</th>':''}<th>メモ</th></tr></thead>`;
   let zeroMarked=false;
-  const b=res.rows.map((r,ri)=>{
-    const prev=res.rows[ri-1];
+  const b=res.rows.map(r=>{
+    const q=pick(r);
     let cls=r.ev.length?'ev-row':'';
-    if(!zeroMarked && r.bal<0){cls='zero';zeroMarked=true}
-    const otherIn=r.income-r.pension;
-    return `<tr class="${cls}"><td>${r.age}歳</td><td>${r.year}</td>${state.hasSpouse?`<td>${r.single?'―':r.spAge+'歳'}</td>`:''}
-      <td>${fmt(val(r,r.pension))}</td><td>${fmt(val(r,otherIn))}</td><td>${fmt(val(r,r.expense))}</td><td>${fmt(val(r,r.interest))}</td>
-      <td class="${r.net<0?'neg':''}">${fmt(val(r,r.net),true)}</td><td class="${r.bal<0?'neg':''}">${fmt(val(r,r.bal))}</td>
+    if(!zeroMarked && q.bal<0){cls='zero';zeroMarked=true}
+    return `<tr class="${cls}"><td>${r.age}歳</td><td>${r.year}</td>${sp?`<td>${r.spAge}歳</td>`:''}
+      <td>${fmt(val(r,q.pension))}</td><td>${fmt(val(r,q.income-q.pension))}</td><td>${fmt(val(r,q.expense))}</td><td>${fmt(val(r,q.interest))}</td>
+      <td class="${q.net<0?'neg':''}">${fmt(val(r,q.net),true)}</td><td class="${q.bal<0?'neg':''}">${fmt(val(r,q.bal))}</td>
+      ${extra?`<td class="${r.P[0].bal<0?'neg':''}">${fmt(val(r,r.P[0].bal))}</td><td class="${r.P[1].bal<0?'neg':''}">${fmt(val(r,r.P[1].bal))}</td>`:''}
       <td style="text-align:left">${esc(r.notes.join('・'))}</td></tr>`;
   }).join('');
   $('tbl').innerHTML=h+'<tbody>'+b+'</tbody>';
 }
+document.querySelectorAll('#tblView button').forEach(b=>b.onclick=()=>{
+  tblView=b.dataset.v; document.querySelectorAll('#tblView button').forEach(x=>x.classList.toggle('on',x===b)); renderTable(simulate(state));
+});
 function fmt(v,sign){const n=Math.round(v);if(n===0)return '0';return (n<0?'−':(sign?'＋':''))+Math.abs(n).toLocaleString('ja-JP')}
 
 function otherContinues(s){
@@ -663,11 +772,16 @@ function otherContinues(s){
   const d=new Date(), now=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   return s.otherEnd? s.otherEnd>=now : s.otherUntil>=s.age;
 }
+function addLiving(s,d){
+  const per=s.hasSpouse? d/2 : d;
+  s.living=Math.max(0,s.living+per); if(s.hasSpouse) s.spLiving=Math.max(0,s.spLiving+per);
+  s.livingBands.forEach(b=>b.amt=Math.max(0,+b.amt+per));
+}
 function renderWhatIf(res){
   const base=res;
   const tests=[
-    ['生活費を月1万円減らすと',s=>{s.living=Math.max(0,s.living-1);s.livingBands.forEach(b=>b.amt=Math.max(0,b.amt-1))}],
-    ['生活費が月2万円増えると',s=>{s.living+=2;s.livingBands.forEach(b=>b.amt=+b.amt+2)}],
+    [state.hasSpouse?'生活費を二人で月1万円減らすと':'生活費を月1万円減らすと',s=>addLiving(s,-1)],
+    [state.hasSpouse?'生活費が二人で月2万円増えると':'生活費が月2万円増えると',s=>addLiving(s,2)],
     ['物価が年1%多く上がると',s=>{s.infl+=1}],
     ['運用利回りが年1%高いと',s=>{s.ret+=1}],
     otherContinues(state)
@@ -679,14 +793,16 @@ function renderWhatIf(res){
     return `<li><span>${label}</span><span class="r">${diffText(base,r)}</span></li>`;
   }).join('');
 }
+function depLabel(f){return `${state.hasSpouse?NM[f.who]:''}${f.age}歳`}
 function diffText(a,b){
-  if(a.depleted!==null && b.depleted!==null){
-    const d=b.depleted-a.depleted;
-    if(d===0) return `${b.depleted}歳（変わらず）`;
-    return `<span class="${d>0?'up':'down'}">${b.depleted}歳（${d>0?'＋':'−'}${Math.abs(d)}年）</span>`;
+  const fa=a.firstDep, fb=b.firstDep;
+  if(fa && fb){
+    const d=Math.round((fb.T-fa.T)/12);
+    if(d===0) return `${depLabel(fb)}（変わらず）`;
+    return `<span class="${d>0?'up':'down'}">${depLabel(fb)}（${d>0?'＋':'−'}${Math.abs(d)}年）</span>`;
   }
-  if(a.depleted!==null && b.depleted===null) return `<span class="up">${state.endAge}歳まで持つ</span>`;
-  if(a.depleted===null && b.depleted!==null) return `<span class="down">${b.depleted}歳で不足</span>`;
+  if(fa && !fb) return `<span class="up">${state.endAge}歳まで持つ</span>`;
+  if(!fa && fb) return `<span class="down">${depLabel(fb)}で不足</span>`;
   const d=b.final-a.final;
   return `<span class="${d>=0?'up':'down'}">残り${d>=0?'＋':'−'}${man(Math.abs(d))}</span>`;
 }
@@ -702,11 +818,11 @@ function renderScen(){
   if(!list.length){box.innerHTML='<p class="hint">保存した案はまだありません。</p>';return}
   box.innerHTML='';
   list.forEach((sc,i)=>{
-    const r=simulate(Object.assign({},DEF,sc.data));
+    const sd=Object.assign({},DEF,migrate(JSON.parse(JSON.stringify(sc.data)))); const r=simulate(sd);
     const d=document.createElement('div'); d.className='scen';
-    d.innerHTML=`<span class="n">${esc(sc.name)}<br><span class="hint">${r.depleted!==null?r.depleted+'歳で不足':sc.data.endAge+'歳時点 '+man(r.final)}</span></span>
+    d.innerHTML=`<span class="n">${esc(sc.name)}<br><span class="hint">${r.firstDep?(sd.hasSpouse?NM[r.firstDep.who]:'')+r.firstDep.age+'歳で不足':sd.endAge+'歳時点 '+man(r.final)}</span></span>
       <button class="b sm" data-a="load">開く</button><button class="b sm s" data-a="del">削除</button>`;
-    d.querySelector('[data-a=load]').onclick=()=>{state=Object.assign({},DEF,JSON.parse(JSON.stringify(sc.data)));toForm();update();toast('「'+sc.name+'」を開きました');window.scrollTo({top:0,behavior:'smooth'})};
+    d.querySelector('[data-a=load]').onclick=()=>{state=Object.assign({},DEF,migrate(JSON.parse(JSON.stringify(sc.data))));delete state._migrated;toForm();update();toast('「'+sc.name+'」を開きました');window.scrollTo({top:0,behavior:'smooth'})};
     d.querySelector('[data-a=del]').onclick=()=>{if(confirm('「'+sc.name+'」を削除しますか？')){list.splice(i,1);store.set(SKEY,list);renderScen()}};
     box.appendChild(d);
   });
@@ -731,16 +847,19 @@ $('importFile').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
   f.text().then(t=>{
     const d=JSON.parse(t); if(d.app!=='nenkin-sim')throw new Error();
-    if(d.current){state=Object.assign({},DEF,d.current);toForm()}
+    if(d.current){state=Object.assign({},DEF,migrate(d.current));delete state._migrated;toForm()}
     if(Array.isArray(d.scenarios))store.set(SKEY,d.scenarios);
     renderScen(); update(); toast('読み込みました');
   }).catch(()=>alert('このファイルは読み込めませんでした。')); e.target.value='';
 };
 $('csvBtn').onclick=()=>{
-  const head=['本人年齢','西暦','配偶者年齢','年金','その他収入','支出','運用益','収支','年末の貯蓄','メモ'];
-  const lines=[head.join(',')].concat(lastRows.map(r=>[r.age,r.year,state.hasSpouse&&!r.single?r.spAge:'',
-    Math.round(val(r,r.pension)),Math.round(val(r,r.income-r.pension)),Math.round(val(r,r.expense)),Math.round(val(r,r.interest)),Math.round(val(r,r.net)),Math.round(val(r,r.bal)),
-    '"'+r.notes.join('・').replace(/"/g,'""')+'"'].join(',')));
+  const sp=state.hasSpouse, R=v=>Math.round(v);
+  const part=(r,q)=>[R(val(r,q.pension)),R(val(r,q.income-q.pension)),R(val(r,q.expense)),R(val(r,q.interest)),R(val(r,q.net)),R(val(r,q.bal))];
+  const cols=['年金','その他収入','支出','運用益','収支','年末の貯蓄'];
+  const head=['本人年齢','西暦'].concat(sp?['配偶者年齢']:[]).concat(sp?cols.map(c=>'本人_'+c).concat(cols.map(c=>'配偶者_'+c),['合計_年末の貯蓄']):cols).concat(['メモ']);
+  const lines=[head.join(',')].concat(lastRows.map(r=>[r.age,r.year].concat(sp?[r.spAge]:[])
+    .concat(sp?part(r,r.P[0]).concat(part(r,r.P[1]),[R(val(r,r.bal))]):part(r,r))
+    .concat(['"'+r.notes.join('・').replace(/"/g,'""')+'"']).join(',')));
   download(`nenkin-sim-${stamp()}.csv`,'﻿'+'（単位：万円'+(valMode==='real'?'・今の価値':'')+'）\n'+lines.join('\n'),'text/csv');
 };
 /* ---------- 印刷用PDFレポート ---------- */
@@ -772,25 +891,30 @@ function svgImage(){
     const cl=src.cloneNode(true);
     cl.setAttribute('xmlns','http://www.w3.org/2000/svg'); cl.setAttribute('width',vb[2]); cl.setAttribute('height',vb[3]);
     cl.setAttribute('style',`font-family:${FONT}`);
-    cl.querySelectorAll('#cross,#crossDot,#hit').forEach(e=>e.remove());
+    cl.querySelectorAll('#cross,#hit').forEach(e=>e.remove());
     wrapEl.style.width=ow; renderChart(simulate(state));
     const img=new Image(); img.onload=()=>res({img,w:vb[2],h:vb[3]}); img.onerror=()=>res(null);
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl));
   });
 }
 function condLines(){
-  const s=state, L=[];
-  L.push(['ご本人の年齢',`${s.age}歳${s.birth?`（${s.birth.replace('-','年')}月生まれ）`:''}・${s.endAge}歳の年まで計算`]);
-  if(s.hasSpouse) L.push(['配偶者の年齢',`${s.spAge}歳${s.spBirth?`（${s.spBirth.replace('-','年')}月生まれ）`:''}`]);
-  L.push(['年金（月・手取り）',`本人 ${s.pen}万円`+(s.hasSpouse?`／配偶者 ${s.spPen}万円（${s.spPenStart}歳から）`:'')]);
-  if(s.other>0) L.push(['その他の収入',`${s.other}万円/月（${s.otherEnd?s.otherEnd.replace('-','年')+'月まで':'本人'+s.otherUntil+'歳まで'}）`]);
-  L.push(['毎月の生活費',`${s.living}万円/月`]);
-  (s.livingBands||[]).forEach(b=>L.push(['　年代ごと',`${b.from}〜${b.to}歳 ${b.amt}万円/月`]));
-  L.push(['年に一度の支出',`${s.yearly}万円/年`]);
-  L.push(['今の貯蓄',`${Number(s.savings).toLocaleString('ja-JP')}万円`]);
+  const s=state, L=[], sp=s.hasSpouse, ym=v=>v.replace('-','年')+'月';
+  L.push(['ご本人の年齢',`${s.age}歳${s.birth?`（${ym(s.birth)}生まれ）`:''}・${s.endAge}歳の年まで計算`]);
+  if(sp) L.push(['配偶者の年齢',`${s.spAge}歳${s.spBirth?`（${ym(s.spBirth)}生まれ）`:''}`]);
+  L.push(['【ご本人】年金',`${s.pen}万円/月`]);
+  if(s.other>0) L.push(['　その他の収入',`${s.other}万円/月（${s.otherEnd?ym(s.otherEnd)+'まで':s.otherUntil+'歳まで'}）`]);
+  L.push(['　生活費・年一回',`${s.living}万円/月・${s.yearly}万円/年`]);
+  L.push(['　今の貯蓄',`${Number(s.savings).toLocaleString('ja-JP')}万円`]);
+  if(sp){
+    L.push(['【配偶者】年金',`${s.spPen}万円/月（${s.spPenStart}歳から）`]);
+    if(s.spOther>0) L.push(['　その他の収入',`${s.spOther}万円/月（${s.spOtherEnd?ym(s.spOtherEnd)+'まで':s.spOtherUntil+'歳まで'}）`]);
+    L.push(['　生活費・年一回',`${s.spLiving}万円/月・${s.spYearly}万円/年`]);
+    L.push(['　今の貯蓄',`${Number(s.spSavings).toLocaleString('ja-JP')}万円`]);
+  }
+  (s.livingBands||[]).forEach(b=>L.push(['　年代ごとの生活費',`${(b.who==='sp')?'配偶者':'本人'} ${b.from}〜${b.to}歳 ${b.amt}万円/月`]));
   L.push(['利回り・物価・年金改定',`年${s.ret}% ・ 年${s.infl}% ・ 年${s.penUp}%`]);
-  if(s.useSingle) L.push(['一人の世帯',`本人${s.singleAge}歳から 年金${s.singlePen}万円/月・生活費${s.singleRate}%`]);
-  (s.events||[]).slice().sort((a,b)=>a.age-b.age).forEach(e=>L.push(['　'+(e.type==='in'?'臨時収入':'大きな出費'),`${e.age}歳 ${e.name||''} ${e.amt}万円`]));
+  if(sp&&s.useSingle) L.push(['一人の世帯',`本人${s.singleAge}歳から${s.singleWho==='sp'?'配偶者':'本人'}一人・年金${s.singlePen}万円/月・生活費${s.singleRate}%・貯蓄を${s.singleMove}%移す`]);
+  (s.events||[]).slice().sort((a,b)=>a.age-b.age).forEach(e=>L.push(['　'+(e.type==='in'?'臨時収入':'大きな出費'),`${e.age}歳 ${e.name||''} ${e.amt}万円${sp?`（${e.who==='sp'?'配偶者':'本人'}）`:''}`]));
   return L;
 }
 async function buildReportPages(){
@@ -838,7 +962,8 @@ async function buildReportPages(){
   y+=24;
   // 年ごとの表
   const sp=state.hasSpouse;
-  const cols=[['本人',70,'c'],['西暦',80,'c']].concat(sp?[['配偶者',80,'c']]:[]).concat([['年金',100],['その他収入',110],['支出',100],['運用益',90],['収支',100],['年末の貯蓄',130],['メモ',0,'l']]);
+  const cols= sp ? [['本人',64,'c'],['西暦',70,'c'],['配偶者',70,'c'],['本人の収支',110],['本人の貯蓄',120],['配偶者の収支',120],['配偶者の貯蓄',130],['合計の貯蓄',130],['メモ',0,'l']]
+    : [['本人',70,'c'],['西暦',80,'c'],['年金',100],['その他収入',110],['支出',100],['運用益',90],['収支',100],['年末の貯蓄',130],['メモ',0,'l']];
   const fixed=cols.reduce((a,c)=>a+c[1],0); cols[cols.length-1][1]=PW-2*PM-fixed;
   const RH=30;
   const head=yy=>{ g.fillStyle='#E6EDF4'; g.fillRect(PM,yy-22,PW-2*PM,RH+4); let x=PM; cols.forEach(([n,w,a])=>{ txt(g,n,a==='c'?x+w/2:a==='l'?x+6:x+w-8,yy,18,{bold:true,color:'#2C5077',align:a==='c'?'center':a==='l'?'left':'right'}); x+=w;}); return yy+RH+6; };
@@ -848,12 +973,14 @@ async function buildReportPages(){
   res.rows.forEach((r,ri)=>{
     if(y>PH-PM-40){ pages.push(P); P=newPage(); g=P.g; y=PM+30; y=tableTitle(y); y=head(y); }
     const memo=r.notes.join('・');
-    if(!zeroMarked&&r.bal<0){ g.fillStyle='#FBEAE6'; g.fillRect(PM,y-21,PW-2*PM,RH); zeroMarked=true; }
+    const negRow=sp?(r.P[0].bal<0||r.P[1].bal<0):r.bal<0;
+    if(!zeroMarked&&negRow){ g.fillStyle='#FBEAE6'; g.fillRect(PM,y-21,PW-2*PM,RH); zeroMarked=true; }
     else if(r.ev.length){ g.fillStyle='#FFF8EC'; g.fillRect(PM,y-21,PW-2*PM,RH); }
-    const vals=[r.age+'歳',String(r.year)].concat(sp?[r.single?'―':r.spAge+'歳']:[]).concat([fmt(val(r,r.pension)),fmt(val(r,r.income-r.pension)),fmt(val(r,r.expense)),fmt(val(r,r.interest)),fmt(val(r,r.net),true),fmt(val(r,r.bal)),memo]);
+    const vals= sp ? [r.age+'歳',String(r.year),r.spAge+'歳',fmt(val(r,r.P[0].net),true),fmt(val(r,r.P[0].bal)),fmt(val(r,r.P[1].net),true),fmt(val(r,r.P[1].bal)),fmt(val(r,r.bal)),memo]
+      : [r.age+'歳',String(r.year),fmt(val(r,r.pension)),fmt(val(r,r.income-r.pension)),fmt(val(r,r.expense)),fmt(val(r,r.interest)),fmt(val(r,r.net),true),fmt(val(r,r.bal)),memo];
     let x=PM;
     cols.forEach(([n,w,a],ci)=>{
-      const neg=(n==='収支'&&r.net<0)||(n==='年末の貯蓄'&&r.bal<0);
+      const neg=String(vals[ci]).startsWith('−');
       txt(g,vals[ci],a==='c'?x+w/2:a==='l'?x+6:x+w-8,y,18,{align:a==='c'?'center':a==='l'?'left':'right',color:neg?'#C9472E':'#2B2B2B',bold:neg,max:a==='l'?w-10:undefined});
       x+=w;
     });
@@ -948,7 +1075,7 @@ function kbRender(){
   const box=$('kbPanel');
   if(!kbReport){box.innerHTML='';return}
   const r=kbReport, n=r.months||1, {exp,inc}=kbSums(r);
-  const bk=store.get(KBBKEY,{}), opt=Object.assign({pension:false,other:false},store.get(KBOKEY,{}));
+  const bk=store.get(KBBKEY,{}), opt=Object.assign({pension:false,other:false,split:'half'},store.get(KBOKEY,{}));
   const bucket=c=>bk[c]||(KB_YEARLY.includes(c)?'year':'month');
   const cats=Object.entries(exp).sort((a,b)=>b[1]-a[1]);
   let mSum=0,ySum=0;
@@ -965,15 +1092,20 @@ function kbRender(){
         <td><select data-c="${esc(c)}"><option value="month"${bucket(c)==='month'?' selected':''}>毎月の生活費</option><option value="year"${bucket(c)==='year'?' selected':''}>年に一度の支出</option><option value="none"${bucket(c)==='none'?' selected':''}>含めない</option></select></td></tr>`).join('')}</tbody>
     </table></div>
     <div class="kb-sum">毎月の生活費 <b>${living.toFixed(1)}万円/月</b>　年に一度の支出 <b>${yearly}万円/年</b></div>
+    ${state.hasSpouse?`<label class="f">生活費・年一回の支出の入れ先<div class="row"><select id="kbSplit"><option value="half"${opt.split==='half'?' selected':''}>本人と配偶者に半分ずつ</option><option value="self"${opt.split==='self'?' selected':''}>本人に全部</option><option value="sp"${opt.split==='sp'?' selected':''}>配偶者に全部</option></select></div></label>`:''}
     ${pen>0?`<label class="chk"><input type="checkbox" id="kbPen"${opt.pension?' checked':''}>年金収入 月平均 ${penM.toFixed(1)}万円 を「本人の年金」に入れる（配偶者の年金は0にする）</label>`:''}
     ${oth>0?`<label class="chk"><input type="checkbox" id="kbOth"${opt.other?' checked':''}>その他の収入 月平均 ${othM.toFixed(1)}万円 を「その他の収入」に入れる</label>`:''}
     <p class="hint">家計簿の年金収入は世帯の口座に入った合計です。本人分・配偶者分を分けたいときは、反映後に手で直してください。</p>
     <div class="btns"><button class="b p" id="kbApply">入力欄に反映する</button><button class="b" id="kbClose">閉じる</button></div>`;
   box.querySelectorAll('select[data-c]').forEach(sel=>sel.onchange=()=>{const b=store.get(KBBKEY,{});b[sel.dataset.c]=sel.value;store.set(KBBKEY,b);kbRender()});
-  const saveOpt=()=>store.set(KBOKEY,{pension:$('kbPen')?$('kbPen').checked:false,other:$('kbOth')?$('kbOth').checked:false});
+  const saveOpt=()=>store.set(KBOKEY,{pension:$('kbPen')?$('kbPen').checked:false,other:$('kbOth')?$('kbOth').checked:false,split:$('kbSplit')?$('kbSplit').value:'half'});
+  if($('kbSplit'))$('kbSplit').onchange=saveOpt;
   if($('kbPen'))$('kbPen').onchange=saveOpt; if($('kbOth'))$('kbOth').onchange=saveOpt;
   $('kbApply').onclick=()=>{
-    $('living').value=living; $('yearly').value=yearly;
+    const sp=$('kbSplit')?$('kbSplit').value:'self', r1=v=>Math.round(v*10)/10;
+    if(!state.hasSpouse||sp==='self'){ $('living').value=living; $('yearly').value=yearly; if(state.hasSpouse){$('spLiving').value=0;$('spYearly').value=0;} }
+    else if(sp==='sp'){ $('spLiving').value=living; $('spYearly').value=yearly; $('living').value=0; $('yearly').value=0; }
+    else { $('living').value=r1(living/2); $('spLiving').value=r1(living/2); $('yearly').value=Math.round(yearly/2); $('spYearly').value=Math.round(yearly/2); }
     if($('kbPen')&&$('kbPen').checked){$('pen').value=penM; if(state.hasSpouse)$('spPen').value=0;}
     if($('kbOth')&&$('kbOth').checked){$('other').value=othM;}
     update(); toast('家計簿の数字を反映しました');
@@ -998,7 +1130,8 @@ $('kbFile').onchange=e=>{
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- 入力イベント ---------- */
-[...NUMF,...BOOLF,...STRF].forEach(k=>$(k).addEventListener('input',update));
+[...NUMF,...BOOLF,...STRF,...SELF].forEach(k=>$(k).addEventListener('input',update));
+SELF.forEach(k=>$(k).addEventListener('change',update));
 STRF.forEach(k=>$(k).addEventListener('change',update));
 let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(update,150)});
 
@@ -1009,6 +1142,7 @@ $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await de
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 toForm(); renderScen(); update(); kbRender();
+if(wasMigrated) setTimeout(()=>alert('本人と配偶者を分けて計算できるようになりました。\nこれまでの生活費・貯蓄などは「ご本人」の欄に入っています。配偶者の分を入れて、ご本人の欄を減らしてください。'),400);
 })();
 </script>
 </body>
