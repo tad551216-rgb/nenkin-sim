@@ -237,8 +237,10 @@ footer a{color:var(--ai)}
       <label class="f" id="spPenBox">配偶者の年金<div class="row"><input type="number" inputmode="decimal" step="0.1" id="spPen"><span class="unit">万円/月</span></div></label>
       <label class="f">配偶者の年金が始まる時（配偶者の年齢）<div class="row"><input type="number" inputmode="numeric" id="spPenStart"><span class="unit">歳</span></div></label>
       <label class="f">その他の収入（仕事・家賃など）<div class="row"><input type="number" inputmode="decimal" step="0.1" id="other"><span class="unit">万円/月</span></div></label>
-      <label class="f">その他の収入は本人が何歳まで<div class="row"><input type="number" inputmode="numeric" id="otherUntil"><span class="unit">歳</span></div></label>
+      <label class="f">その他の収入が終わる年月（例：退職月）<div class="row"><input type="month" id="otherEnd"><span class="unit">まで</span></div></label>
+      <label class="f" id="otherUntilBox">または 本人が何歳まで<div class="row"><input type="number" inputmode="numeric" id="otherUntil"><span class="unit">歳</span></div></label>
     </div>
+    <p class="hint">給与などの終わりが決まっているときは「終わる年月」を入れてください（例：12月末退職なら「12月」まで。その月の分まで入ります）。空欄のときは「何歳まで」で、次の年齢の誕生月の前の月までになります。</p>
     <p class="hint">年金は2か月ごとの振込額を2で割った「月あたりの手取り」で入れると実感に近くなります（税・保険料が引かれた後の額）。</p>
   </details>
 
@@ -328,7 +330,7 @@ footer a{color:var(--ai)}
 </main>
 
 <footer>
-  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v6
+  <a href="https://tad551216-rgb.github.io/tsukuru-techo/">つくる手帖</a> ── 年金生活シミュレーション v7
 </footer>
 <div class="toast" id="toast"></div>
 <div class="pdf-ov noprint" id="pdfOv"><div class="pdf-box">
@@ -346,7 +348,7 @@ footer a{color:var(--ai)}
 'use strict';
 const KEY='nenkin-sim:current', SKEY='nenkin-sim:scenarios', FKEY='nenkin-sim:fs';
 const DEF={
-  birth:'',spBirth:'',age:68,endAge:100,hasSpouse:true,spAge:65,
+  birth:'',spBirth:'',otherEnd:'',age:68,endAge:100,hasSpouse:true,spAge:65,
   pen:16,spPen:6,spPenStart:65,other:0,otherUntil:70,
   living:25,yearly:30,savings:2000,ret:0.5,infl:1.5,penUp:0.8,
   useSingle:false,singleAge:88,singlePen:14,singleRate:70,
@@ -364,7 +366,7 @@ const store={
 };
 const NUMF=['age','endAge','spAge','pen','spPen','spPenStart','other','otherUntil','living','yearly','savings','ret','infl','penUp','singleAge','singlePen','singleRate'];
 const BOOLF=['hasSpouse','useSingle'];
-const STRF=['birth','spBirth'];
+const STRF=['birth','spBirth','otherEnd'];
 let state=Object.assign({},DEF,store.get(KEY,{}));
 function normState(){state.events=Array.isArray(state.events)?state.events.map(e=>({...e})):[];state.livingBands=Array.isArray(state.livingBands)?state.livingBands.map(x=>({...x})):[];}
 normState();
@@ -401,6 +403,7 @@ function vis(){
   $('spPenBox').style.display=state.hasSpouse?'':'none';
   $('spPenStart').closest('label').style.display=state.hasSpouse?'':'none';
   $('singleBox').style.display=state.useSingle?'':'none';
+  $('otherUntilBox').style.opacity=state.otherEnd?'.45':''; $('otherUntil').readOnly=!!state.otherEnd;
   $('age').readOnly=!!state.birth; $('spAge').readOnly=!!state.spBirth;
 }
 
@@ -474,6 +477,7 @@ function simulate(s){
   const B =/^\d{4}-\d{2}$/.test(s.birth||'')  ? bd(s.birth)   : T0-s.age*12;
   const SB=/^\d{4}-\d{2}$/.test(s.spBirth||'')? bd(s.spBirth) : T0-s.spAge*12;
   const bY=Math.floor((B-1)/12), sbY=Math.floor((SB-1)/12);
+  const OE=/^\d{4}-\d{2}$/.test(s.otherEnd||'')? bd(s.otherEnd) : null;
   const rm=Math.pow(1+s.ret/100,1/12)-1, inf=s.infl/100, pu=s.penUp/100;
   const lastT=(bY+s.endAge)*12+12; // endAge歳になる年の12月まで
   const rows=[]; let bal=s.savings*1, depleted=null, depT=null, row=null, firstMonth=null;
@@ -488,7 +492,7 @@ function simulate(s){
     const single=s.useSingle && ag>=s.singleAge;
     const spPenOn=s.hasSpouse && sam>=s.spPenStart*12+1;   // 到達月の翌月から
     const pension=(single? s.singlePen : s.pen + (spPenOn? s.spPen:0))*fp;
-    const otherOn=s.other>0 && ag<=s.otherUntil;            // 「70歳まで」＝71歳の誕生月の前月まで
+    const otherOn=s.other>0 && (OE? T<=OE : ag<=s.otherUntil); // 終わる年月があればその月まで、なければ次の年齢の誕生月の前月まで
     const other=otherOn? s.other:0;
     const livingM=livingAt(s,ag);
     const living=livingM*fi*(single? s.singleRate/100:1);
@@ -654,6 +658,11 @@ function renderTable(res){
 }
 function fmt(v,sign){const n=Math.round(v);if(n===0)return '0';return (n<0?'−':(sign?'＋':''))+Math.abs(n).toLocaleString('ja-JP')}
 
+function otherContinues(s){
+  if(!(s.other>0)) return false;
+  const d=new Date(), now=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  return s.otherEnd? s.otherEnd>=now : s.otherUntil>=s.age;
+}
 function renderWhatIf(res){
   const base=res;
   const tests=[
@@ -661,9 +670,9 @@ function renderWhatIf(res){
     ['生活費が月2万円増えると',s=>{s.living+=2;s.livingBands.forEach(b=>b.amt=+b.amt+2)}],
     ['物価が年1%多く上がると',s=>{s.infl+=1}],
     ['運用利回りが年1%高いと',s=>{s.ret+=1}],
-    (state.other>0&&state.otherUntil>=state.age)
-      ?['働く期間が2年長いと',s=>{s.otherUntil+=2}]
-      :[`これから3年（${state.age+2}歳まで）月5万円の収入があると`,s=>{s.other=5;s.otherUntil=s.age+2}],
+    otherContinues(state)
+      ?['働く期間が2年長いと',s=>{if(s.otherEnd){const [y,m]=s.otherEnd.split('-');s.otherEnd=(+y+2)+'-'+m}else s.otherUntil+=2}]
+      :[`これから3年（${state.age+2}歳まで）月5万円の収入があると`,s=>{s.other=5;s.otherEnd='';s.otherUntil=s.age+2}],
   ];
   $('whatif').innerHTML=tests.map(([label,fn])=>{
     const s=JSON.parse(JSON.stringify(state)); fn(s); const r=simulate(s);
@@ -774,7 +783,7 @@ function condLines(){
   L.push(['ご本人の年齢',`${s.age}歳${s.birth?`（${s.birth.replace('-','年')}月生まれ）`:''}・${s.endAge}歳の年まで計算`]);
   if(s.hasSpouse) L.push(['配偶者の年齢',`${s.spAge}歳${s.spBirth?`（${s.spBirth.replace('-','年')}月生まれ）`:''}`]);
   L.push(['年金（月・手取り）',`本人 ${s.pen}万円`+(s.hasSpouse?`／配偶者 ${s.spPen}万円（${s.spPenStart}歳から）`:'')]);
-  if(s.other>0) L.push(['その他の収入',`${s.other}万円/月（本人${s.otherUntil}歳まで）`]);
+  if(s.other>0) L.push(['その他の収入',`${s.other}万円/月（${s.otherEnd?s.otherEnd.replace('-','年')+'月まで':'本人'+s.otherUntil+'歳まで'}）`]);
   L.push(['毎月の生活費',`${s.living}万円/月`]);
   (s.livingBands||[]).forEach(b=>L.push(['　年代ごと',`${b.from}〜${b.to}歳 ${b.amt}万円/月`]));
   L.push(['年に一度の支出',`${s.yearly}万円/年`]);
